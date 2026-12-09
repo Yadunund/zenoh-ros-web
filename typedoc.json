@@ -3,7 +3,8 @@
   "name": "zenoh-ros-web",
   "entryPoints": [
     "src/index.ts",
-    "src/cdr/index.ts"
+    "src/cdr/index.ts",
+    "src/zenoh/index.ts"
   ],
   "entryPointStrategy": "resolve",
   "tsconfig": "tsconfig.build.json",

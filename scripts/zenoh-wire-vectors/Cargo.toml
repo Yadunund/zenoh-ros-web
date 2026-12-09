@@ -1,0 +1,16 @@
+[package]
+name = "zenoh-wire-vectors"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+description = "Prints wire-format test vectors produced by the Zenoh 1.10.1 reference codec"
+
+[dependencies]
+zenoh-buffers = "=1.10.1"
+zenoh-codec = "=1.10.1"
+zenoh-protocol = "=1.10.1"
+serde_json = "1"
+uhlc = "0.8"
+
+[workspace]
