@@ -1,0 +1,77 @@
+# The checks of the pre-commit hook (`npm run precommit`), each tier as its own job and every tier
+# forced on: typecheck, lint, unit tests, the API reference build and the library build; the Live
+# tier against a private rmw_zenohd and rclcpp helpers; the default visualizer's checks.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: typecheck, lint, unit tests, docs, build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.1
+        with:
+          pixi-version: v0.78.0
+          environments: default
+          locked: true
+          cache: true
+      - run: pixi run install
+      - run: pixi run typecheck
+      - run: pixi run lint
+      - run: pixi run test
+      - run: pixi run npm run docs
+      - run: pixi run build
+
+  live:
+    name: live tier (rmw_zenohd, rclcpp)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.1
+        with:
+          pixi-version: v0.78.0
+          environments: live
+          locked: true
+          cache: true
+      - run: pixi run -e live install
+      - run: pixi run -e live build-helpers
+      - run: pixi run -e live test-live
+        env:
+          ZENOH_ROS_WEB_REQUIRE_LIVE: "1"
+          ZENOH_ROS_WEB_KEEP_LOGS: "1"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-logs
+          path: /tmp/zenoh-ros-web-live-*
+          if-no-files-found: ignore
+
+  app:
+    name: default visualizer (typecheck, lint, unit tests)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.8.1
+        with:
+          pixi-version: v0.78.0
+          environments: default
+          locked: true
+          cache: true
+      - run: pixi run install
+      - run: pixi run bash -c "cd apps/viz && npm ci"
+      - run: pixi run bash tools/app-tier.sh
+        env:
+          ZENOH_ROS_WEB_APP: "1"

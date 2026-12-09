@@ -1,0 +1,186 @@
+[workspace]
+name = "zenoh-ros-web"
+authors = ["Yadunund Vijay"]
+description = "Dev and test environment for zenoh-ros-web (not used by library consumers)"
+license = "Apache-2.0"
+channels = ["conda-forge", "https://prefix.dev/robostack-lyrical"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
+
+[dependencies]
+# robostack-lyrical only publishes py314 builds.
+python = "3.14.*"
+nodejs = "22.*"
+ros-lyrical-rmw-zenoh-cpp = "*"
+ros-lyrical-ros2cli = "*"
+ros-lyrical-ros2pkg = "*"
+ros-lyrical-ros2run = "*"
+ros-lyrical-ros2topic = "*"
+ros-lyrical-ros2service = "*"
+ros-lyrical-rclpy = "*"
+ros-lyrical-demo-nodes-cpp = "*"
+ros-lyrical-demo-nodes-py = "*"
+ros-lyrical-example-interfaces = "*"
+ros-lyrical-std-msgs = "*"
+ros-lyrical-geometry-msgs = "*"
+ros-lyrical-sensor-msgs = "*"
+ros-lyrical-nav-msgs = "*"
+ros-lyrical-visualization-msgs = "*"
+ros-lyrical-tf2-msgs = "*"
+ros-lyrical-tf2-ros = "*"
+ros-lyrical-shape-msgs = "*"
+ros-lyrical-diagnostic-msgs = "*"
+ros-lyrical-map-msgs = "*"
+# CompressedPointCloud2, which the point-cloud display decodes (bundled by bundle-defs).
+ros-lyrical-point-cloud-interfaces = "*"
+
+[activation.env]
+RMW_IMPLEMENTATION = "rmw_zenoh_cpp"
+ZENOH_ROUTER_PORT = "7491"
+ZENOH_ROUTER_WS_PORT = "7492"
+ZENOH_CONFIG_OVERRIDE = 'connect/endpoints=["tcp/127.0.0.1:7491"]'
+
+[feature.bench]
+# Benchmark harness environment: C++ toolchain for the publisher and rerun_ros_bridge, the
+# comparison arms' servers, and the Rerun SDK/CLI that rerun_ros_bridge requires.
+platforms = ["linux-64", "linux-aarch64"]
+
+[feature.bench.dependencies]
+c-compiler = "*"
+cxx-compiler = "*"
+cmake = ">=3.30,<4"
+ninja = "*"
+colcon-common-extensions = "*"
+ros-lyrical-ament-cmake = "*"
+ros-lyrical-ament-cmake-gtest = "*"
+ros-lyrical-rclcpp = "*"
+ros-lyrical-rclcpp-components = "*"
+ros-lyrical-diagnostic-msgs = "*"
+ros-lyrical-rosidl-default-generators = "*"
+ros-lyrical-rosidl-typesupport-introspection-cpp = "*"
+ros-lyrical-rmw = "*"
+ros-lyrical-foxglove-bridge = "*"
+# The RobotModel display's real URDF with DAE meshes (the Panda arm) and the TF publisher that
+# turns /joint_states into /tf.
+ros-lyrical-robot-state-publisher = "*"
+ros-lyrical-moveit-resources-panda-description = "*"
+# JPEG and PNG encoders of the image publishers (CompressedImage fixtures and scene images).
+libjpeg-turbo = "*"
+libpng = "*"
+# The interactive marker server of the scene publisher's test server (interactive_marker_server).
+ros-lyrical-interactive-markers = "*"
+# The router and REST plugin match the libzenohc that rmw_zenoh links (conda pins it).
+zenohd = "==1.10.1"
+zenoh-plugin-rest = "==1.10.1"
+# rerun_ros_bridge builds against the Rerun C++ SDK and serves its stream to the matching CLI.
+librerun-sdk = "0.37.*"
+rerun-sdk = "0.37.*"
+# Compressed transports of the wire benchmarks: point_cloud_transport with its draco, zlib and zstd
+# plugins, and image_transport's compressedDepth plugin.
+ros-lyrical-point-cloud-transport = "*"
+ros-lyrical-draco-point-cloud-transport = "*"
+ros-lyrical-zlib-point-cloud-transport = "*"
+ros-lyrical-zstd-point-cloud-transport = "*"
+ros-lyrical-image-transport = "*"
+ros-lyrical-compressed-depth-image-transport = "*"
+
+# Emscripten builds the WebAssembly decoders of the point-cloud display (build-cloud-codecs) and rust
+# the Zenoh wire-vector generator. conda-forge publishes emscripten for linux-64 and
+# osx-arm64 only. Its 4.0.9 build pins binaryen 117, which does not know the wasm-opt options that
+# emcc 4.0.9 passes, so the 3.1.x series that matches binaryen 117 is used.
+[feature.bench.target.linux-64.dependencies]
+emscripten = "==3.1.58"
+rust = "==1.100.0"
+rust-std-wasm32-unknown-unknown = "==1.100.0"
+wasm-bindgen-cli = "==0.2.130"
+
+[feature.bench.activation.env]
+PLAYWRIGHT_BROWSERS_PATH = "$PIXI_PROJECT_ROOT/bench/.browsers"
+
+[feature.viz]
+# The default visualizer (apps/viz): the Nav2 loopback simulation (no physics) that is its CI configuration,
+# the Panda description and robot_state_publisher of its robot-arm configuration. Its npm
+# dependencies are in apps/viz/package.json.
+platforms = ["linux-64", "linux-aarch64"]
+
+[feature.viz.dependencies]
+c-compiler = "*"
+cxx-compiler = "*"
+cmake = ">=3.30,<4"
+ninja = "*"
+ros-lyrical-rclcpp = "*"
+ros-lyrical-sensor-msgs = "*"
+ros-lyrical-nav2-bringup = "*"
+ros-lyrical-nav2-loopback-sim = "*"
+ros-lyrical-nav2-minimal-tb3-sim = "*"
+ros-lyrical-nav2-msgs = "*"
+ros-lyrical-ros2launch = "*"
+ros-lyrical-robot-state-publisher = "*"
+ros-lyrical-moveit-resources-panda-description = "*"
+
+[feature.viz.activation.env]
+PLAYWRIGHT_BROWSERS_PATH = "$PIXI_PROJECT_ROOT/apps/viz/.browsers"
+
+[feature.viz.tasks]
+# One-time: the library's build, the arm's joint source and the app's npm packages, then the browser the e2e test drives.
+viz-install = "npm run build && cmake -S apps/viz/sim/joint_source -B apps/viz/sim/build -G Ninja -DCMAKE_BUILD_TYPE=Release && setarch -R cmake --build apps/viz/sim/build && cd apps/viz && npm ci"
+viz-setup = "cd apps/viz && npx playwright install chromium"
+# The router and a simulation behind it: `nav2` (the Nav2 stack on nav2_loopback_sim) or `arm` (the Panda arm).
+# The router listens on tcp/127.0.0.1:7581 (ROS processes) and ws/127.0.0.1:7582 (browsers); see apps/viz/sim/run.sh.
+viz-sim = { cmd = "bash apps/viz/sim/run.sh {{ config }}", args = [{ arg = "config", default = "nav2" }] }
+# Builds the app and serves it on http://127.0.0.1:8080/?config=nav2 (or arm).
+viz-app = "cd apps/viz && npm run build && npm run serve"
+viz-e2e = "cd apps/viz && npm run build && npm run e2e --"
+viz-check = "cd apps/viz && npm run typecheck && npm run lint && npm run test"
+# Regenerates src/nav2/definitions.ts (nav2_msgs and the extras the Nav2 servers use) from this environment's ROS installation.
+bundle-nav2-defs = "npx tsx scripts/bundle-defs.ts --set nav2"
+
+# The Live tier's rclcpp helpers (bench/publisher), without the comparison arms and wasm toolchains of
+# the bench feature; continuous integration runs the Live tier in this environment.
+[feature.live.dependencies]
+c-compiler = "*"
+cxx-compiler = "*"
+cmake = ">=3.30,<4"
+ninja = "*"
+ros-lyrical-rclcpp = "*"
+ros-lyrical-rclcpp-action = "*"
+ros-lyrical-rosgraph-msgs = "*"
+ros-lyrical-interactive-markers = "*"
+libjpeg-turbo = "*"
+libpng = "*"
+zlib = "*"
+
+[feature.live.tasks]
+# setarch -R: the conda GCC 15 cc1plus segfaults intermittently on the rclcpp headers with address-space
+# randomization on.
+build-helpers = "cmake -S bench/publisher -B bench/build/publisher -G Ninja -DCMAKE_BUILD_TYPE=Release && setarch -R cmake --build bench/build/publisher"
+
+[environments]
+live = { features = ["live"] }
+bench = { features = ["bench"] }
+viz = { features = ["viz"] }
+
+[tasks]
+install = "npm ci"
+build = "npm run build"
+typecheck = "npm run typecheck"
+lint = "npm run lint"
+test = "npm run test"
+test-live = "npm run test:live"
+precommit = "npm run precommit"
+install-hooks = "git config core.hooksPath tools/git-hooks"
+router = "scripts/router.sh"
+bundle-defs = "npx tsx scripts/bundle-defs.ts"
+gen-types = "npx tsx scripts/gen-types.ts"
+capture-fixtures = "npx tsx scripts/capture-fixtures.ts"
+
+[feature.bench.tasks]
+bench-setup = "bash bench/scripts/setup.sh"
+bench = "npx tsx bench/src/cli.ts run"
+bench-report = "npx tsx bench/src/cli.ts report"
+viz-smoke = "npx tsx scripts/viz-smoke.ts"
+viz-screenshots = "npx tsx scripts/viz-screenshots.ts"
+viz-tools = "npx tsx scripts/viz-tools.ts"
+viz-interactive = "npx tsx scripts/viz-interactive.ts"
+viz-soak = "npx tsx scripts/viz-soak.ts"
+# The WebAssembly decoders of the point-cloud display (src/viz/builtin/cloud/*-wasm.ts).
+build-cloud-codecs = "bash scripts/cloud-codecs/build.sh"

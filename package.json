@@ -1,0 +1,100 @@
+{
+  "name": "zenoh-ros-web",
+  "version": "0.1.0",
+  "description": "Build ROS 2 apps in the browser: visualizers, dashboards and robot UIs over rmw_zenoh, with no bridge; agent-ready",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Yadunund Vijay",
+  "homepage": "https://github.com/Yadunund/zenoh-ros-web#readme",
+  "bugs": {
+    "url": "https://github.com/Yadunund/zenoh-ros-web/issues"
+  },
+  "keywords": [
+    "ros2",
+    "ros",
+    "rmw_zenoh",
+    "zenoh",
+    "robotics",
+    "three.js",
+    "rviz",
+    "visualization",
+    "webgl",
+    "cdr",
+    "browser"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yadunund/zenoh-ros-web.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./cdr": {
+      "types": "./dist/cdr/index.d.ts",
+      "import": "./dist/cdr/index.js"
+    },
+    "./zenoh": {
+      "types": "./dist/zenoh/index.d.ts",
+      "import": "./dist/zenoh/index.js"
+    },
+    "./ros": {
+      "types": "./dist/ros/index.d.ts",
+      "import": "./dist/ros/index.js"
+    },
+    "./viz": {
+      "types": "./dist/viz/index.d.ts",
+      "import": "./dist/viz/index.js"
+    },
+    "./viz/tf": {
+      "types": "./dist/viz/tf/index.d.ts",
+      "import": "./dist/viz/tf/index.js"
+    },
+    "./nav2": {
+      "types": "./dist/nav2/index.d.ts",
+      "import": "./dist/nav2/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "skills",
+    "AGENTS.md",
+    "llms.txt",
+    "docs/*.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "precommit": "npm run typecheck && npm run lint && npm run test && tools/live-tier.sh && tools/app-tier.sh && npm run docs",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "gen-types": "tsx scripts/gen-types.ts",
+    "docs": "typedoc"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@foxglove/ws-protocol": "0.8.0",
+    "@types/node": "26.6.11",
+    "@types/pngjs": "6.0.5",
+    "@types/three": "0.187.0",
+    "buffer": "6.0.3",
+    "eslint": "10.14.0",
+    "fflate": "0.8.3",
+    "jpeg-js": "0.4.4",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0",
+    "tsx": "4.23.15",
+    "typedoc": "0.28.20",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
+    "vite": "8.3.7",
+    "vitest": "5.1.0"
+  }
+}

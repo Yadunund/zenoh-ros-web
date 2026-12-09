@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Runs the precommit checks on what is staged: unstaged changes to tracked files are set aside for the
+# run and restored afterwards, pass or fail, so unstaged edits cannot make a broken commit pass. They
+# are kept as a patch inside this worktree's git dir, not in `git stash`, because refs/stash is shared
+# by every worktree of the repository.
+set -u
+cd "$(git rev-parse --show-toplevel)"
+patch="$(git rev-parse --absolute-git-dir)/pre-commit-unstaged.patch"
+stashed=0
+if ! git diff --quiet; then
+  git diff --binary > "$patch" && git checkout -- . && stashed=1
+fi
+if command -v pixi >/dev/null 2>&1; then
+  pixi run precommit
+else
+  echo "pre-commit: pixi not found, running npm run precommit directly"
+  npm run precommit
+fi
+status=$?
+if [ "$stashed" = 1 ]; then
+  if git apply --binary "$patch"; then
+    rm -f "$patch"
+  else
+    echo "pre-commit: could not restore unstaged changes; the patch is at $patch"
+  fi
+fi
+exit $status

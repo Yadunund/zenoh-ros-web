@@ -1,0 +1,5 @@
+// Copyright 2026 Yadunund Vijay
+// SPDX-License-Identifier: Apache-2.0
+
+/** The version of the package. */
+export const VERSION = "0.1.0";

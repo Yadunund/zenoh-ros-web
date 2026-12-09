@@ -1,0 +1,54 @@
+zenoh-ros-web
+Copyright 2026 Yadunund Vijay
+
+This product includes colormap definitions ported from Rerun
+(https://github.com/rerun-io/rerun, crates/ui_tools/re_renderer/src/colormap.rs),
+licensed under MIT OR Apache-2.0, Copyright Rerun Technologies Ltd:
+the Turbo polynomial approximation (Copyright 2019 Google LLC, Apache-2.0; colormap design by
+Anton Mikhailov, GLSL approximation by Ruofei Du), the Matplotlib viridis, plasma, magma and
+inferno polynomial fits (https://www.shadertoy.com/view/WlfXRN, CC0), the cyan-to-yellow
+colormap (Rasmus Bronnegard, CC0), and the rerun-map and rerun-costmap palettes.
+
+The Rerun-style camera controls (src/viz/controls.ts) port the mapping and constants of Rerun's spatial
+views (crates/viewer_support/re_view/src/controls.rs, crates/viewer_support/re_view/src/pan_zoom_2d.rs,
+crates/views/re_view_spatial/src/eye.rs, ui_3d.rs and ui_2d.rs), licensed under MIT OR Apache-2.0,
+Copyright Rerun Technologies Ltd, and, in src/viz/wheel.ts, the scroll and pinch handling of egui
+(https://github.com/emilk/egui, crates/egui/src/input_state/wheel_state.rs and mod.rs,
+crates/eframe/src/web/events.rs), licensed under MIT OR Apache-2.0, Copyright Emil Ernerfeldt.
+
+src/viz/builtin/cloud/zstd-wasm.ts contains a WebAssembly build of the decompressor of Zstandard
+(https://github.com/facebook/zstd), licensed under the BSD License:
+
+BSD License
+
+For Zstandard software
+
+Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+ * Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+ * Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+ * Neither the name Facebook, nor Meta, nor the names of its contributors may
+   be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+src/viz/builtin/cloud/draco-wasm.ts contains a WebAssembly build of the point-cloud decoder of Draco
+(https://github.com/google/draco), Copyright 2016 The Draco Authors, licensed under the Apache License 2.0.
