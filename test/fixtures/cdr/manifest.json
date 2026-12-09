@@ -1,0 +1,894 @@
+{
+ "fixtures": [
+  {
+   "name": "accel_stamped",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/AccelStamped",
+   "interface": "geometry_msgs/msg/AccelStamped",
+   "keyexpr": "0/fixture/accel_stamped/geometry_msgs::msg::dds_::AccelStamped_/RIHS01_ef1df9eabae0a708cc049a061ebcddc4e2a5f745730100ba680e086a9698b165",
+   "attachment": "02000000000000005d905f7b7fb1eb181030ac67dc1c16d09f98c3c901050f1584",
+   "file": "accel_stamped.cdr",
+   "bytes": 68
+  },
+  {
+   "name": "action_cancel_goal_request",
+   "kind": "service-request",
+   "type": "action_msgs/srv/CancelGoal_Request",
+   "interface": "action_msgs/srv/CancelGoal",
+   "keyexpr": "0/fixture/proxy/fibonacci/_action/cancel_goal/action_msgs::srv::dds_::CancelGoal_/RIHS01_573d8b0a534451d7bc2ac8c5ffde8ac14b8593b7001175d0cd6516dcbeb8689a",
+   "attachment": "0100000000000000f87a3057e9b1eb1810f47d25c0cb283e38a8ae702091d33841",
+   "file": "action_cancel_goal_request.cdr",
+   "bytes": 28
+  },
+  {
+   "name": "action_cancel_goal_response",
+   "kind": "service-response",
+   "type": "action_msgs/srv/CancelGoal_Response",
+   "interface": "action_msgs/srv/CancelGoal",
+   "keyexpr": "0/fixture/rpc/fibonacci/_action/cancel_goal/action_msgs::srv::dds_::CancelGoal_/RIHS01_573d8b0a534451d7bc2ac8c5ffde8ac14b8593b7001175d0cd6516dcbeb8689a",
+   "attachment": "0100000000000000ac483b57e9b1eb1810f47d25c0cb283e38a8ae702091d33841",
+   "file": "action_cancel_goal_response.cdr",
+   "bytes": 36
+  },
+  {
+   "name": "action_feedback",
+   "kind": "topic",
+   "type": "example_interfaces/action/Fibonacci_FeedbackMessage",
+   "interface": "example_interfaces/action/Fibonacci_FeedbackMessage",
+   "keyexpr": "0/fixture/rpc/fibonacci/_action/feedback/example_interfaces::action::dds_::Fibonacci_FeedbackMessage_/RIHS01_c1de71afd52e49a89c53d8262366884185bc0a02f78ce051c4e46b0a7fe59bb2",
+   "attachment": "0100000000000000805d019ee8b1eb1810ddc3d1a7b5d47a75c84d2b238a94be01",
+   "file": "action_feedback.cdr",
+   "bytes": 36
+  },
+  {
+   "name": "action_get_result_request",
+   "kind": "service-request",
+   "type": "example_interfaces/action/Fibonacci_GetResult_Request",
+   "interface": "example_interfaces/action/Fibonacci_GetResult",
+   "keyexpr": "0/fixture/proxy/fibonacci/_action/get_result/example_interfaces::action::dds_::Fibonacci_GetResult_/RIHS01_1b0de0d5d29dc955d92f546706568428632771db13ec84c15ec1c1a59f424a57",
+   "attachment": "0100000000000000c20d6b9ee8b1eb1810a181be51a31d5cbd3b5c1dd55af6f311",
+   "file": "action_get_result_request.cdr",
+   "bytes": 20
+  },
+  {
+   "name": "action_get_result_response",
+   "kind": "service-response",
+   "type": "example_interfaces/action/Fibonacci_GetResult_Response",
+   "interface": "example_interfaces/action/Fibonacci_GetResult",
+   "keyexpr": "0/fixture/rpc/fibonacci/_action/get_result/example_interfaces::action::dds_::Fibonacci_GetResult_/RIHS01_1b0de0d5d29dc955d92f546706568428632771db13ec84c15ec1c1a59f424a57",
+   "attachment": "010000000000000043a6aed3e8b1eb1810a181be51a31d5cbd3b5c1dd55af6f311",
+   "file": "action_get_result_response.cdr",
+   "bytes": 44
+  },
+  {
+   "name": "action_send_goal_request",
+   "kind": "service-request",
+   "type": "example_interfaces/action/Fibonacci_SendGoal_Request",
+   "interface": "example_interfaces/action/Fibonacci_SendGoal",
+   "keyexpr": "0/fixture/proxy/fibonacci/_action/send_goal/example_interfaces::action::dds_::Fibonacci_SendGoal_/RIHS01_d1a57fb2a4afe8c21e34fb10db206f16ce6729b28531141472df92277c55b557",
+   "attachment": "01000000000000007439cf9de8b1eb18106e2316b33929242d2fca9c820c8e5865",
+   "file": "action_send_goal_request.cdr",
+   "bytes": 24
+  },
+  {
+   "name": "action_send_goal_response",
+   "kind": "service-response",
+   "type": "example_interfaces/action/Fibonacci_SendGoal_Response",
+   "interface": "example_interfaces/action/Fibonacci_SendGoal",
+   "keyexpr": "0/fixture/rpc/fibonacci/_action/send_goal/example_interfaces::action::dds_::Fibonacci_SendGoal_/RIHS01_d1a57fb2a4afe8c21e34fb10db206f16ce6729b28531141472df92277c55b557",
+   "attachment": "01000000000000005202fe9de8b1eb18106e2316b33929242d2fca9c820c8e5865",
+   "file": "action_send_goal_response.cdr",
+   "bytes": 16
+  },
+  {
+   "name": "action_status",
+   "kind": "topic",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "interface": "action_msgs/msg/GoalStatusArray",
+   "keyexpr": "0/fixture/rpc/fibonacci/_action/status/action_msgs::msg::dds_::GoalStatusArray_/RIHS01_6c1684b00f177d37438febe6e709fc4e2b0d4248dca4854946f9ed8b30cda83e",
+   "attachment": "0100000000000000c9c8fe9de8b1eb1810639f063ff57dd05979e932b8fb4ddac1",
+   "file": "action_status.cdr",
+   "bytes": 33
+  },
+  {
+   "name": "add_two_ints_request",
+   "kind": "service-request",
+   "type": "example_interfaces/srv/AddTwoInts_Request",
+   "interface": "example_interfaces/srv/AddTwoInts",
+   "keyexpr": "0/fixture/proxy/add_two_ints/example_interfaces::srv::dds_::AddTwoInts_/RIHS01_e118de6bf5eeb66a2491b5bda11202e7b68f198d6f67922cf30364858239c81a",
+   "attachment": "01000000000000008729ce9de8b1eb18107347400d31aa64e2e3fef324c0421109",
+   "file": "add_two_ints_request.cdr",
+   "bytes": 20
+  },
+  {
+   "name": "add_two_ints_response",
+   "kind": "service-response",
+   "type": "example_interfaces/srv/AddTwoInts_Response",
+   "interface": "example_interfaces/srv/AddTwoInts",
+   "keyexpr": "0/fixture/rpc/add_two_ints/example_interfaces::srv::dds_::AddTwoInts_/RIHS01_e118de6bf5eeb66a2491b5bda11202e7b68f198d6f67922cf30364858239c81a",
+   "attachment": "0100000000000000be5cf09de8b1eb18107347400d31aa64e2e3fef324c0421109",
+   "file": "add_two_ints_response.cdr",
+   "bytes": 12
+  },
+  {
+   "name": "bool",
+   "kind": "topic",
+   "type": "std_msgs/msg/Bool",
+   "interface": "std_msgs/msg/Bool",
+   "keyexpr": "0/fixture/bool/std_msgs::msg::dds_::Bool_/RIHS01_feb91e995ff9ebd09c0cb3d2aed18b11077585839fb5db80193b62d74528f6c9",
+   "attachment": "0200000000000000218e5d7b7fb1eb1810577d1fae5abc36f61af0b845685dee8d",
+   "file": "bool.cdr",
+   "bytes": 5
+  },
+  {
+   "name": "byte_multi_array",
+   "kind": "topic",
+   "type": "std_msgs/msg/ByteMultiArray",
+   "interface": "std_msgs/msg/ByteMultiArray",
+   "keyexpr": "0/fixture/byte_multi_array/std_msgs::msg::dds_::ByteMultiArray_/RIHS01_972fec7f50ab3c1d06783c228e79e8a9a509021708c511c059926261ada901d4",
+   "attachment": "0200000000000000d1b55e7b7fb1eb181000a8b9061eb69d55d40491cb8abd4530",
+   "file": "byte_multi_array.cdr",
+   "bytes": 21
+  },
+  {
+   "name": "camera_info",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/CameraInfo",
+   "interface": "sensor_msgs/msg/CameraInfo",
+   "keyexpr": "0/fixture/camera_info/sensor_msgs::msg::dds_::CameraInfo_/RIHS01_b3dfd68ff46c9d56c80fd3bd4ed22c7a4ddce8c8348f2f59c299e73118e7e275",
+   "attachment": "020000000000000005c8637b7fb1eb181045c8844e31d93494b5cc67c55dd700e1",
+   "file": "camera_info.cdr",
+   "bytes": 357
+  },
+  {
+   "name": "clock",
+   "kind": "topic",
+   "type": "rosgraph_msgs/msg/Clock",
+   "interface": "rosgraph_msgs/msg/Clock",
+   "keyexpr": "0/fixture/clock/rosgraph_msgs::msg::dds_::Clock_/RIHS01_692f7a66e93a3c83e71765d033b60349ba68023a8c689a79e48078bcb5c58564",
+   "attachment": "0200000000000000f3f25d7b7fb1eb1810a4bc664fb53a0857b842d3ac608525fa",
+   "file": "clock.cdr",
+   "bytes": 12
+  },
+  {
+   "name": "color_rgba",
+   "kind": "topic",
+   "type": "std_msgs/msg/ColorRGBA",
+   "interface": "std_msgs/msg/ColorRGBA",
+   "keyexpr": "0/fixture/color_rgba/std_msgs::msg::dds_::ColorRGBA_/RIHS01_77a7a5b9ae477306097665106e0413ba74440245b1f3d0c6d6405fe5c7813fe8",
+   "attachment": "020000000000000033085e7b7fb1eb18106092fe89f7437faafb006a7defa3df70",
+   "file": "color_rgba.cdr",
+   "bytes": 20
+  },
+  {
+   "name": "compressed_image",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/CompressedImage",
+   "interface": "sensor_msgs/msg/CompressedImage",
+   "keyexpr": "0/fixture/compressed_image/sensor_msgs::msg::dds_::CompressedImage_/RIHS01_15640771531571185e2efc8a100baf923961a4d15d5569652e6cb6691e8e371a/_buf_cpu",
+   "attachment": "010000000000000037dc627b7fb1eb18101336581243d48bcb47f3d464b9eab3e4",
+   "file": "compressed_image.cdr",
+   "bytes": 2041
+  },
+  {
+   "name": "compressed_image_jpeg",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/CompressedImage",
+   "interface": "sensor_msgs/msg/CompressedImage",
+   "keyexpr": "0/fixture/compressed_image_jpeg/sensor_msgs::msg::dds_::CompressedImage_/RIHS01_15640771531571185e2efc8a100baf923961a4d15d5569652e6cb6691e8e371a/_buf_cpu",
+   "attachment": "0100000000000000079c90355bdceb1810dd34de8dccac5dbb036a4d5cba4075e8",
+   "file": "compressed_image_jpeg.cdr",
+   "bytes": 1048
+  },
+  {
+   "name": "compressed_image_png",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/CompressedImage",
+   "interface": "sensor_msgs/msg/CompressedImage",
+   "keyexpr": "0/fixture/compressed_image_png/sensor_msgs::msg::dds_::CompressedImage_/RIHS01_15640771531571185e2efc8a100baf923961a4d15d5569652e6cb6691e8e371a/_buf_cpu",
+   "attachment": "0100000000000000b8b690355bdceb1810c0d4613cf6dbe0db3aa7603edf698b97",
+   "file": "compressed_image_png.cdr",
+   "bytes": 192
+  },
+  {
+   "name": "diagnostic_array",
+   "kind": "topic",
+   "type": "diagnostic_msgs/msg/DiagnosticArray",
+   "interface": "diagnostic_msgs/msg/DiagnosticArray",
+   "keyexpr": "0/fixture/diagnostic_array/diagnostic_msgs::msg::dds_::DiagnosticArray_/RIHS01_5a8a36efb05fb25070fa0fb3810290c0e6cd4862b54a8fb975a1ee8dc55a333e",
+   "attachment": "02000000000000004af2657b7fb1eb1810652383887ad24104daf668f5effd613e",
+   "file": "diagnostic_array.cdr",
+   "bytes": 269
+  },
+  {
+   "name": "duration",
+   "kind": "topic",
+   "type": "builtin_interfaces/msg/Duration",
+   "interface": "builtin_interfaces/msg/Duration",
+   "keyexpr": "0/fixture/duration/builtin_interfaces::msg::dds_::Duration_/RIHS01_e8d009f659816f758b75334ee1a9ca5b5c0b859843261f14c7f937349599d93b",
+   "attachment": "0200000000000000f0db5d7b7fb1eb1810f93fb144232cfb63043e16772314a3a3",
+   "file": "duration.cdr",
+   "bytes": 12
+  },
+  {
+   "name": "float64_multi_array",
+   "kind": "topic",
+   "type": "std_msgs/msg/Float64MultiArray",
+   "interface": "std_msgs/msg/Float64MultiArray",
+   "keyexpr": "0/fixture/float64_multi_array/std_msgs::msg::dds_::Float64MultiArray_/RIHS01_1025ddc6b9552d191f89ef1a8d2f60f3d373e28b283d8891ddcc974e8c55397f",
+   "attachment": "0200000000000000f1275e7b7fb1eb18108f99e1fc5d96daf5af36e976b0727780",
+   "file": "float64_multi_array.cdr",
+   "bytes": 108
+  },
+  {
+   "name": "fluid_pressure",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/FluidPressure",
+   "interface": "sensor_msgs/msg/FluidPressure",
+   "keyexpr": "0/fixture/fluid_pressure/sensor_msgs::msg::dds_::FluidPressure_/RIHS01_22dfb2b145a0bd5a31a1ac3882a1b32148b51d9b2f3bab250290d66f3595bc32",
+   "attachment": "02000000000000005d56647b7fb1eb1810923c5bb090cf99fbd38f943aea5462d1",
+   "file": "fluid_pressure.cdr",
+   "bytes": 44
+  },
+  {
+   "name": "grid_cells",
+   "kind": "topic",
+   "type": "nav_msgs/msg/GridCells",
+   "interface": "nav_msgs/msg/GridCells",
+   "keyexpr": "0/fixture/grid_cells/nav_msgs::msg::dds_::GridCells_/RIHS01_bb99c2f5d0a04750745a81ec6a8147aa373cce5bd17c8cd6507f2413354a6933",
+   "attachment": "02000000000000001260657b7fb1eb181062480b23af5424d541384daa9259472e",
+   "file": "grid_cells.cdr",
+   "bytes": 132
+  },
+  {
+   "name": "header",
+   "kind": "topic",
+   "type": "std_msgs/msg/Header",
+   "interface": "std_msgs/msg/Header",
+   "keyexpr": "0/fixture/header/std_msgs::msg::dds_::Header_/RIHS01_f49fb3ae2cf070f793645ff749683ac6b06203e41c891e17701b1cb597ce6a01",
+   "attachment": "020000000000000045795d7b7fb1eb18107608d010ea6b64e248d666bb14e0a013",
+   "file": "header.cdr",
+   "bytes": 26
+  },
+  {
+   "name": "illuminance",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Illuminance",
+   "interface": "sensor_msgs/msg/Illuminance",
+   "keyexpr": "0/fixture/illuminance/sensor_msgs::msg::dds_::Illuminance_/RIHS01_b954b25f452fcf81a91c9c2a7e3b3fd85c4c873d452aecb3cfd8fd1da732a22d",
+   "attachment": "02000000000000003d3d647b7fb1eb1810042b49707fb848e4eafae4bc470fafda",
+   "file": "illuminance.cdr",
+   "bytes": 36
+  },
+  {
+   "name": "image",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "010000000000000048ce617b7fb1eb18108323f5e60e55fa5d77627982d0d6498f",
+   "file": "image.cdr",
+   "bytes": 57652
+  },
+  {
+   "name": "image_bayer_rggb8",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image_bayer_rggb8/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "01000000000000002b7390355bdceb18108d231e64d312a62f1d3ff913bdbbd8f6",
+   "file": "image_bayer_rggb8.cdr",
+   "bytes": 116
+  },
+  {
+   "name": "image_bgr8",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image_bgr8/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "0100000000000000358b8f355bdceb181087c4f75d3ad44fe65f7e3a0adcce0e1d",
+   "file": "image_bgr8.cdr",
+   "bytes": 180
+  },
+  {
+   "name": "image_depth16",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image_depth16/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "0100000000000000e44390355bdceb18102228d4b357e19465ba9da9636bb78970",
+   "file": "image_depth16.cdr",
+   "bytes": 108
+  },
+  {
+   "name": "image_depth32",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image_depth32/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "0100000000000000b55c90355bdceb181066d2cde03a8a7ecc6c892f8efd7acf50",
+   "file": "image_depth32.cdr",
+   "bytes": 156
+  },
+  {
+   "name": "image_mono16",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image_mono16/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "0100000000000000470e90355bdceb1810d05b54e4a4eb79dc40464b8ede09c6ea",
+   "file": "image_mono16.cdr",
+   "bytes": 100
+  },
+  {
+   "name": "image_mono16_bigendian",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image_mono16_bigendian/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "01000000000000005a2290355bdceb181002b12419f9704e2dd97982f1dab4f043",
+   "file": "image_mono16_bigendian.cdr",
+   "bytes": 100
+  },
+  {
+   "name": "image_mono8",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image_mono8/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "0100000000000000bdea8f355bdceb181055dccb01c6bfcce081c610eff13397bb",
+   "file": "image_mono8.cdr",
+   "bytes": 108
+  },
+  {
+   "name": "image_rgba8",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Image",
+   "interface": "sensor_msgs/msg/Image",
+   "keyexpr": "0/fixture/image_rgba8/sensor_msgs::msg::dds_::Image_/RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47/_buf_cpu",
+   "attachment": "010000000000000067d08f355bdceb18105f3788c339570e18c80fdd193b14ed65",
+   "file": "image_rgba8.cdr",
+   "bytes": 156
+  },
+  {
+   "name": "imu",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Imu",
+   "interface": "sensor_msgs/msg/Imu",
+   "keyexpr": "0/fixture/imu/sensor_msgs::msg::dds_::Imu_/RIHS01_7d9a00ff131080897a5ec7e26e315954b8eae3353c3f995c55faf71574000b5b",
+   "attachment": "02000000000000003e61607b7fb1eb181087f7a0ae83b0d24129ecd5a51e6e2cd7",
+   "file": "imu.cdr",
+   "bytes": 324
+  },
+  {
+   "name": "int32_multi_array",
+   "kind": "topic",
+   "type": "std_msgs/msg/Int32MultiArray",
+   "interface": "std_msgs/msg/Int32MultiArray",
+   "keyexpr": "0/fixture/int32_multi_array/std_msgs::msg::dds_::Int32MultiArray_/RIHS01_84a7346323525d1b4dfca899df3820f245e54009dac5a6b69217d14fdefd1701",
+   "attachment": "020000000000000051445e7b7fb1eb1810a69f5abac42bd3682ee50e84d702b3ba",
+   "file": "int32_multi_array.cdr",
+   "bytes": 36
+  },
+  {
+   "name": "int8",
+   "kind": "topic",
+   "type": "std_msgs/msg/Int8",
+   "interface": "std_msgs/msg/Int8",
+   "keyexpr": "0/fixture/int8/std_msgs::msg::dds_::Int8_/RIHS01_26525065a403d972cb672f0777e333f0c799ad444ae5fcd79e43d1e73bd0f440",
+   "attachment": "0200000000000000e7a65d7b7fb1eb1810274e3e7e7af00bb06bdaf9aa620540ac",
+   "file": "int8.cdr",
+   "bytes": 5
+  },
+  {
+   "name": "joint_state",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/JointState",
+   "interface": "sensor_msgs/msg/JointState",
+   "keyexpr": "0/fixture/joint_state/sensor_msgs::msg::dds_::JointState_/RIHS01_a13ee3a330e346c9d87b5aa18d24e11690752bd33a0350f11c5882bc9179260e",
+   "attachment": "0200000000000000ce45607b7fb1eb1810ecc8b6835d1b5a7bafc5ec30279b64b1",
+   "file": "joint_state.cdr",
+   "bytes": 152
+  },
+  {
+   "name": "joint_state_partial",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/JointState",
+   "interface": "sensor_msgs/msg/JointState",
+   "keyexpr": "0/fixture/joint_state_partial/sensor_msgs::msg::dds_::JointState_/RIHS01_a13ee3a330e346c9d87b5aa18d24e11690752bd33a0350f11c5882bc9179260e",
+   "attachment": "020000000000000038ec90355bdceb1810d3d3ab225fe848596e4d6850ce48e5f2",
+   "file": "joint_state_partial.cdr",
+   "bytes": 84
+  },
+  {
+   "name": "joint_state_robot",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/JointState",
+   "interface": "sensor_msgs/msg/JointState",
+   "keyexpr": "0/fixture/joint_state_robot/sensor_msgs::msg::dds_::JointState_/RIHS01_a13ee3a330e346c9d87b5aa18d24e11690752bd33a0350f11c5882bc9179260e",
+   "attachment": "020000000000000074cf90355bdceb18104056f82e08c48576664c66513c427acc",
+   "file": "joint_state_robot.cdr",
+   "bytes": 212
+  },
+  {
+   "name": "laser_scan",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/LaserScan",
+   "interface": "sensor_msgs/msg/LaserScan",
+   "keyexpr": "0/fixture/laser_scan/sensor_msgs::msg::dds_::LaserScan_/RIHS01_64c191398013af96509d518dac71d5164f9382553fce5c1f8cca5be7924bd828",
+   "attachment": "0200000000000000f082607b7fb1eb1810d663a45a6bd0a3973d5b388f1618ec55",
+   "file": "laser_scan.cdr",
+   "bytes": 2940
+  },
+  {
+   "name": "marker",
+   "kind": "topic",
+   "type": "visualization_msgs/msg/Marker",
+   "interface": "visualization_msgs/msg/Marker",
+   "keyexpr": "0/fixture/marker/visualization_msgs::msg::dds_::Marker_/RIHS01_45b13ccf791f225962bf74e746f9644518855d783a6f42ba0cc14fde2b4f3ce0/_buf_cpu",
+   "attachment": "01000000000000003e94657b7fb1eb1810273ea9dfd4c4bd6417fcb95d0829fbd4",
+   "file": "marker.cdr",
+   "bytes": 486
+  },
+  {
+   "name": "marker_array",
+   "kind": "topic",
+   "type": "visualization_msgs/msg/MarkerArray",
+   "interface": "visualization_msgs/msg/MarkerArray",
+   "keyexpr": "0/fixture/marker_array/visualization_msgs::msg::dds_::MarkerArray_/RIHS01_86cb8800b6fb05b5eff1abd7a56f62a5641d3ae9a1c29e78e67e704f1d067dcf/_buf_cpu",
+   "attachment": "0100000000000000d1c2657b7fb1eb18101ae7dbab6145b0bd72b4b288a2055cea",
+   "file": "marker_array.cdr",
+   "bytes": 2757
+  },
+  {
+   "name": "marker_array_removals",
+   "kind": "topic",
+   "type": "visualization_msgs/msg/MarkerArray",
+   "interface": "visualization_msgs/msg/MarkerArray",
+   "keyexpr": "0/fixture/marker_array_removals/visualization_msgs::msg::dds_::MarkerArray_/RIHS01_86cb8800b6fb05b5eff1abd7a56f62a5641d3ae9a1c29e78e67e704f1d067dcf/_buf_cpu",
+   "attachment": "01000000000000003e979b278ad3eb1810434e33fe732ac5979e3c22e69b6333a9",
+   "file": "marker_array_removals.cdr",
+   "bytes": 469
+  },
+  {
+   "name": "marker_array_shapes",
+   "kind": "topic",
+   "type": "visualization_msgs/msg/MarkerArray",
+   "interface": "visualization_msgs/msg/MarkerArray",
+   "keyexpr": "0/fixture/marker_array_shapes/visualization_msgs::msg::dds_::MarkerArray_/RIHS01_86cb8800b6fb05b5eff1abd7a56f62a5641d3ae9a1c29e78e67e704f1d067dcf/_buf_cpu",
+   "attachment": "0100000000000000615e9b278ad3eb18104e1ca0df4da512a6538b9370890162ca",
+   "file": "marker_array_shapes.cdr",
+   "bytes": 4365
+  },
+  {
+   "name": "nav_sat_fix",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/NavSatFix",
+   "interface": "sensor_msgs/msg/NavSatFix",
+   "keyexpr": "0/fixture/nav_sat_fix/sensor_msgs::msg::dds_::NavSatFix_/RIHS01_62223ab3fe210a15976021da7afddc9e200dc9ec75231c1b6a557fc598a65404",
+   "attachment": "0200000000000000d685647b7fb1eb1810505fb4254a29466b467ca45894c2e561",
+   "file": "nav_sat_fix.cdr",
+   "bytes": 125
+  },
+  {
+   "name": "occupancy_grid",
+   "kind": "topic",
+   "type": "nav_msgs/msg/OccupancyGrid",
+   "interface": "nav_msgs/msg/OccupancyGrid",
+   "keyexpr": "0/fixture/occupancy_grid/nav_msgs::msg::dds_::OccupancyGrid_/RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+   "attachment": "020000000000000016d7647b7fb1eb1810595db48f60b1558a8002ffd258b266f0",
+   "file": "occupancy_grid.cdr",
+   "bytes": 40104
+  },
+  {
+   "name": "occupancy_grid_costmap",
+   "kind": "topic",
+   "type": "nav_msgs/msg/OccupancyGrid",
+   "interface": "nav_msgs/msg/OccupancyGrid",
+   "keyexpr": "0/fixture/occupancy_grid_costmap/nav_msgs::msg::dds_::OccupancyGrid_/RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+   "attachment": "0200000000000000d04c9a278ad3eb1810d16a3d81c5a666247397ca2fdd756928",
+   "file": "occupancy_grid_costmap.cdr",
+   "bytes": 3176
+  },
+  {
+   "name": "occupancy_grid_small",
+   "kind": "topic",
+   "type": "nav_msgs/msg/OccupancyGrid",
+   "interface": "nav_msgs/msg/OccupancyGrid",
+   "keyexpr": "0/fixture/occupancy_grid_small/nav_msgs::msg::dds_::OccupancyGrid_/RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+   "attachment": "020000000000000017399a278ad3eb1810d410c5a0cd4988cb3a92bb27c00cbfa5",
+   "file": "occupancy_grid_small.cdr",
+   "bytes": 134
+  },
+  {
+   "name": "occupancy_grid_update",
+   "kind": "topic",
+   "type": "map_msgs/msg/OccupancyGridUpdate",
+   "interface": "map_msgs/msg/OccupancyGridUpdate",
+   "keyexpr": "0/fixture/occupancy_grid_update/map_msgs::msg::dds_::OccupancyGridUpdate_/RIHS01_c4095b0be2e4363f8978a1570e0293ee093436f1e1c61d99b48502ac317025e8",
+   "attachment": "02000000000000004fd699278ad3eb1810d9ad8fb34ecd6e4fcaa3d72ea50b6d54",
+   "file": "occupancy_grid_update.cdr",
+   "bytes": 72
+  },
+  {
+   "name": "odometry",
+   "kind": "topic",
+   "type": "nav_msgs/msg/Odometry",
+   "interface": "nav_msgs/msg/Odometry",
+   "keyexpr": "0/fixture/odometry/nav_msgs::msg::dds_::Odometry_/RIHS01_3cc97dc7fb7502f8714462c526d369e35b603cfc34d946e3f2eda2766dfec6e0",
+   "attachment": "0200000000000000c93d657b7fb1eb181087e16e231a722606682843d56b9c470d",
+   "file": "odometry.cdr",
+   "bytes": 724
+  },
+  {
+   "name": "parameter_descriptor",
+   "kind": "topic",
+   "type": "rcl_interfaces/msg/ParameterDescriptor",
+   "interface": "rcl_interfaces/msg/ParameterDescriptor",
+   "keyexpr": "0/fixture/parameter_descriptor/rcl_interfaces::msg::dds_::ParameterDescriptor_/RIHS01_52175dbfda6c51153101d33d2a9da05743f66f02d5ab2ca9ec4709b46b73d704",
+   "attachment": "02000000000000001546667b7fb1eb1810ab8cd1366add3bf84698d0b5c1e63096",
+   "file": "parameter_descriptor.cdr",
+   "bytes": 72
+  },
+  {
+   "name": "parameter_event",
+   "kind": "topic",
+   "type": "rcl_interfaces/msg/ParameterEvent",
+   "interface": "rcl_interfaces/msg/ParameterEvent",
+   "keyexpr": "0/fixture/parameter_event/rcl_interfaces::msg::dds_::ParameterEvent_/RIHS01_043e627780fcad87a22d225bc2a037361dba713fca6a6b9f4b869a5aa0393204",
+   "attachment": "02000000000000001422667b7fb1eb1810fdb06ad49799ddbffde54a97dbff9e55",
+   "file": "parameter_event.cdr",
+   "bytes": 645
+  },
+  {
+   "name": "path",
+   "kind": "topic",
+   "type": "nav_msgs/msg/Path",
+   "interface": "nav_msgs/msg/Path",
+   "keyexpr": "0/fixture/path/nav_msgs::msg::dds_::Path_/RIHS01_1957a5bb3cee5da65c4e52e52b65a93df227efce4c20f8458b36e73066ca334b",
+   "attachment": "0200000000000000cb25657b7fb1eb1810ba3af1720f3af727e55d74d65802cafa",
+   "file": "path.cdr",
+   "bytes": 748
+  },
+  {
+   "name": "point_cloud_v1",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/PointCloud",
+   "interface": "sensor_msgs/msg/PointCloud",
+   "keyexpr": "0/fixture/point_cloud_v1/sensor_msgs::msg::dds_::PointCloud_/RIHS01_614593df71d3c2b9bd4604a71b750fd218f0d65c045ea988b713719455a65b3b",
+   "attachment": "02000000000000007ca2647b7fb1eb18101a1d7b0adccf3a34614e4de3675ac345",
+   "file": "point_cloud_v1.cdr",
+   "bytes": 112
+  },
+  {
+   "name": "point_cloud2",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/PointCloud2",
+   "interface": "sensor_msgs/msg/PointCloud2",
+   "keyexpr": "0/fixture/point_cloud2/sensor_msgs::msg::dds_::PointCloud2_/RIHS01_9198cabf7da3796ae6fe19c4cb3bdd3525492988c70522628af5daa124bae2b5/_buf_cpu",
+   "attachment": "010000000000000014e4607b7fb1eb181018deeaf6b933d504e0f830f043484db6",
+   "file": "point_cloud2.cdr",
+   "bytes": 16525
+  },
+  {
+   "name": "point_cloud2_f64",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/PointCloud2",
+   "interface": "sensor_msgs/msg/PointCloud2",
+   "keyexpr": "0/fixture/point_cloud2_f64/sensor_msgs::msg::dds_::PointCloud2_/RIHS01_9198cabf7da3796ae6fe19c4cb3bdd3525492988c70522628af5daa124bae2b5/_buf_cpu",
+   "attachment": "0100000000000000b6f49a278ad3eb1810e3b83913316657cfb49774cfb2157f5f",
+   "file": "point_cloud2_f64.cdr",
+   "bytes": 1077
+  },
+  {
+   "name": "point_cloud2_organized",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/PointCloud2",
+   "interface": "sensor_msgs/msg/PointCloud2",
+   "keyexpr": "0/fixture/point_cloud2_organized/sensor_msgs::msg::dds_::PointCloud2_/RIHS01_9198cabf7da3796ae6fe19c4cb3bdd3525492988c70522628af5daa124bae2b5/_buf_cpu",
+   "attachment": "010000000000000025109b278ad3eb1810459f222a3facf5b566e824425a8db7e6",
+   "file": "point_cloud2_organized.cdr",
+   "bytes": 505
+  },
+  {
+   "name": "point_cloud2_rgb",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/PointCloud2",
+   "interface": "sensor_msgs/msg/PointCloud2",
+   "keyexpr": "0/fixture/point_cloud2_rgb/sensor_msgs::msg::dds_::PointCloud2_/RIHS01_9198cabf7da3796ae6fe19c4cb3bdd3525492988c70522628af5daa124bae2b5/_buf_cpu",
+   "attachment": "010000000000000022979a278ad3eb181094d660d996dc50bdc5d68ac21c0a7594",
+   "file": "point_cloud2_rgb.cdr",
+   "bytes": 3333
+  },
+  {
+   "name": "point_cloud2_rgba",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/PointCloud2",
+   "interface": "sensor_msgs/msg/PointCloud2",
+   "keyexpr": "0/fixture/point_cloud2_rgba/sensor_msgs::msg::dds_::PointCloud2_/RIHS01_9198cabf7da3796ae6fe19c4cb3bdd3525492988c70522628af5daa124bae2b5/_buf_cpu",
+   "attachment": "0100000000000000a3ca9a278ad3eb181090e8d0320987ba95c2274efcca3d9bea",
+   "file": "point_cloud2_rgba.cdr",
+   "bytes": 1161
+  },
+  {
+   "name": "point_stamped",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/PointStamped",
+   "interface": "geometry_msgs/msg/PointStamped",
+   "keyexpr": "0/fixture/point_stamped/geometry_msgs::msg::dds_::PointStamped_/RIHS01_4c0296af86e01e562e9e0405d138a01537247580076c58ea38d7923ac1045897",
+   "attachment": "020000000000000065d95f7b7fb1eb18105acf9a50744cb7a66b62bbb095a4e99e",
+   "file": "point_stamped.cdr",
+   "bytes": 44
+  },
+  {
+   "name": "polygon",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/Polygon",
+   "interface": "geometry_msgs/msg/Polygon",
+   "keyexpr": "0/fixture/polygon/geometry_msgs::msg::dds_::Polygon_/RIHS01_3782f9f0bf044964d692d6c017d705e37611afb1f0bf6a9dee248a7dda0f784a",
+   "attachment": "0200000000000000feab5f7b7fb1eb1810eeabe08e6a645d8cb9bd23335768f78c",
+   "file": "polygon.cdr",
+   "bytes": 56
+  },
+  {
+   "name": "polygon_stamped",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/PolygonStamped",
+   "interface": "geometry_msgs/msg/PolygonStamped",
+   "keyexpr": "0/fixture/polygon_stamped/geometry_msgs::msg::dds_::PolygonStamped_/RIHS01_b7cf07932f1523d4b4088075945c1a0141f7cd21da87cc940fc61652e9138b46",
+   "attachment": "0200000000000000f8c25f7b7fb1eb181031ceaa1bd1492f8a8b7ceeabdd3b316d",
+   "file": "polygon_stamped.cdr",
+   "bytes": 72
+  },
+  {
+   "name": "pose",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/Pose",
+   "interface": "geometry_msgs/msg/Pose",
+   "keyexpr": "0/fixture/pose/geometry_msgs::msg::dds_::Pose_/RIHS01_d501954e9476cea2996984e812054b68026ae0bfae789d9a10b23daf35cc90fa",
+   "attachment": "0200000000000000bcf15e7b7fb1eb1810cef39e8c55c9e77bd42a58556fceb31b",
+   "file": "pose.cdr",
+   "bytes": 60
+  },
+  {
+   "name": "pose_array",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/PoseArray",
+   "interface": "geometry_msgs/msg/PoseArray",
+   "keyexpr": "0/fixture/pose_array/geometry_msgs::msg::dds_::PoseArray_/RIHS01_af0cc36d190e104d546d168d6b39df04fa4b4ccecf59cb4c9ed328d3d5004aa0",
+   "attachment": "02000000000000009f225f7b7fb1eb18106335a7e03507e606135386c775ab1d2f",
+   "file": "pose_array.cdr",
+   "bytes": 308
+  },
+  {
+   "name": "pose_stamped",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/PoseStamped",
+   "interface": "geometry_msgs/msg/PoseStamped",
+   "keyexpr": "0/fixture/pose_stamped/geometry_msgs::msg::dds_::PoseStamped_/RIHS01_10f3786d7d40fd2b54367835614bff85d4ad3b5dab62bf8bca0cc232d73b4cd8",
+   "attachment": "0200000000000000d30a5f7b7fb1eb1810e27cf11146ae8b16440dc93114b7ec0f",
+   "file": "pose_stamped.cdr",
+   "bytes": 84
+  },
+  {
+   "name": "pose_with_covariance_stamped",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/PoseWithCovarianceStamped",
+   "interface": "geometry_msgs/msg/PoseWithCovarianceStamped",
+   "keyexpr": "0/fixture/pose_with_covariance_stamped/geometry_msgs::msg::dds_::PoseWithCovarianceStamped_/RIHS01_26432f9803e43727d3c8f668d1fdb3c630f548af631e2f4e31382371bfea3b6e",
+   "attachment": "0200000000000000243a5f7b7fb1eb181039f1e27f7762ac5fb3de6dbfb177bcce",
+   "file": "pose_with_covariance_stamped.cdr",
+   "bytes": 364
+  },
+  {
+   "name": "range",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Range",
+   "interface": "sensor_msgs/msg/Range",
+   "keyexpr": "0/fixture/range/sensor_msgs::msg::dds_::Range_/RIHS01_b42b62562e93cbfe9d42b82fe5994dfa3d63d7d5c90a317981703f7388adff3a",
+   "attachment": "02000000000000002400647b7fb1eb1810a9ea6375faa2057abaee7b24880dae7f",
+   "file": "range.cdr",
+   "bytes": 44
+  },
+  {
+   "name": "relative_humidity",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/RelativeHumidity",
+   "interface": "sensor_msgs/msg/RelativeHumidity",
+   "keyexpr": "0/fixture/relative_humidity/sensor_msgs::msg::dds_::RelativeHumidity_/RIHS01_8687c99b4fb393cb2e545e407b5ea7fd0b5d8960bcd849a0f86c544740138839",
+   "attachment": "0200000000000000606d647b7fb1eb18105759c88e0b12726cbef0121299cff1c2",
+   "file": "relative_humidity.cdr",
+   "bytes": 44
+  },
+  {
+   "name": "robot_description",
+   "kind": "topic",
+   "type": "std_msgs/msg/String",
+   "interface": "std_msgs/msg/String",
+   "keyexpr": "0/fixture/robot_description/std_msgs::msg::dds_::String_/RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+   "attachment": "0200000000000000cffe90355bdceb1810075f3efa80c7667f496e04202d177ae1",
+   "file": "robot_description.cdr",
+   "bytes": 1583
+  },
+  {
+   "name": "set_bool_request",
+   "kind": "service-request",
+   "type": "example_interfaces/srv/SetBool_Request",
+   "interface": "example_interfaces/srv/SetBool",
+   "keyexpr": "0/fixture/proxy/set_bool/example_interfaces::srv::dds_::SetBool_/RIHS01_a69782e5631b12e15c8e218410de1685bbf13e382718295adad14037a24afbe8",
+   "attachment": "01000000000000007590ce9de8b1eb18105dd596595793408db95895fd845db381",
+   "file": "set_bool_request.cdr",
+   "bytes": 5
+  },
+  {
+   "name": "set_bool_response",
+   "kind": "service-response",
+   "type": "example_interfaces/srv/SetBool_Response",
+   "interface": "example_interfaces/srv/SetBool",
+   "keyexpr": "0/fixture/rpc/set_bool/example_interfaces::srv::dds_::SetBool_/RIHS01_a69782e5631b12e15c8e218410de1685bbf13e382718295adad14037a24afbe8",
+   "attachment": "01000000000000002ebef49de8b1eb18105dd596595793408db95895fd845db381",
+   "file": "set_bool_response.cdr",
+   "bytes": 24
+  },
+  {
+   "name": "string_empty",
+   "kind": "topic",
+   "type": "std_msgs/msg/String",
+   "interface": "std_msgs/msg/String",
+   "keyexpr": "0/fixture/string_empty/std_msgs::msg::dds_::String_/RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+   "attachment": "0200000000000000a3405d7b7fb1eb181085616b15b5adb1cec1d21c985c65e458",
+   "file": "string_empty.cdr",
+   "bytes": 9
+  },
+  {
+   "name": "string_long",
+   "kind": "topic",
+   "type": "std_msgs/msg/String",
+   "interface": "std_msgs/msg/String",
+   "keyexpr": "0/fixture/string_long/std_msgs::msg::dds_::String_/RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+   "attachment": "0200000000000000625e5d7b7fb1eb1810f70cc4f26193e14820bd9a0b019c2640",
+   "file": "string_long.cdr",
+   "bytes": 267
+  },
+  {
+   "name": "string_utf8",
+   "kind": "topic",
+   "type": "std_msgs/msg/String",
+   "interface": "std_msgs/msg/String",
+   "keyexpr": "0/fixture/string_utf8/std_msgs::msg::dds_::String_/RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+   "attachment": "0200000000000000b9645c7b7fb1eb181038c3b84098360b22016a73197008843f",
+   "file": "string_utf8.cdr",
+   "bytes": 41
+  },
+  {
+   "name": "temperature",
+   "kind": "topic",
+   "type": "sensor_msgs/msg/Temperature",
+   "interface": "sensor_msgs/msg/Temperature",
+   "keyexpr": "0/fixture/temperature/sensor_msgs::msg::dds_::Temperature_/RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+   "attachment": "0200000000000000ce1f647b7fb1eb1810d08357b3306cbfb763c2ec68cdfc5b1d",
+   "file": "temperature.cdr",
+   "bytes": 44
+  },
+  {
+   "name": "tf_message",
+   "kind": "topic",
+   "type": "tf2_msgs/msg/TFMessage",
+   "interface": "tf2_msgs/msg/TFMessage",
+   "keyexpr": "0/fixture/tf_message/tf2_msgs::msg::dds_::TFMessage_/RIHS01_e369d0f05a23ae52508854b66f6aa0437f3449d652e8cbf22d5abe85d020f087",
+   "attachment": "0200000000000000ae0d607b7fb1eb1810eef51a378cac5b2991804cbba9b45953",
+   "file": "tf_message.cdr",
+   "bytes": 540
+  },
+  {
+   "name": "time",
+   "kind": "topic",
+   "type": "builtin_interfaces/msg/Time",
+   "interface": "builtin_interfaces/msg/Time",
+   "keyexpr": "0/fixture/time/builtin_interfaces::msg::dds_::Time_/RIHS01_b106235e25a4c5ed35098aa0a61a3ee9c9b18d197f398b0e4206cea9acf9c197",
+   "attachment": "02000000000000006ec55d7b7fb1eb1810967071a686b690e90044300a91bb5bee",
+   "file": "time.cdr",
+   "bytes": 12
+  },
+  {
+   "name": "tool_clicked_point",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/PointStamped",
+   "interface": "geometry_msgs/msg/PointStamped",
+   "keyexpr": "0/fixture/tool_clicked_point/geometry_msgs::msg::dds_::PointStamped_/RIHS01_4c0296af86e01e562e9e0405d138a01537247580076c58ea38d7923ac1045897",
+   "attachment": "0200000000000000c63f91355bdceb1810757e0686a9009442cd18fc50c6c15f93",
+   "file": "tool_clicked_point.cdr",
+   "bytes": 44
+  },
+  {
+   "name": "tool_goal_pose",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/PoseStamped",
+   "interface": "geometry_msgs/msg/PoseStamped",
+   "keyexpr": "0/fixture/tool_goal_pose/geometry_msgs::msg::dds_::PoseStamped_/RIHS01_10f3786d7d40fd2b54367835614bff85d4ad3b5dab62bf8bca0cc232d73b4cd8",
+   "attachment": "02000000000000002b2c91355bdceb18105e477aef657eb0933de8b7260d2ea2d0",
+   "file": "tool_goal_pose.cdr",
+   "bytes": 76
+  },
+  {
+   "name": "tool_initialpose",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/PoseWithCovarianceStamped",
+   "interface": "geometry_msgs/msg/PoseWithCovarianceStamped",
+   "keyexpr": "0/fixture/tool_initialpose/geometry_msgs::msg::dds_::PoseWithCovarianceStamped_/RIHS01_26432f9803e43727d3c8f668d1fdb3c630f548af631e2f4e31382371bfea3b6e",
+   "attachment": "0200000000000000551491355bdceb18103b093092c23a97ffe1dab0f35277f3b8",
+   "file": "tool_initialpose.cdr",
+   "bytes": 364
+  },
+  {
+   "name": "transform_stamped",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/TransformStamped",
+   "interface": "geometry_msgs/msg/TransformStamped",
+   "keyexpr": "0/fixture/transform_stamped/geometry_msgs::msg::dds_::TransformStamped_/RIHS01_0a241f87d04668d94099cbb5ba11691d5ad32c2f29682e4eb5653424bd275206",
+   "attachment": "02000000000000009ff15f7b7fb1eb18107159f26af1f820de9db9374807f927c5",
+   "file": "transform_stamped.cdr",
+   "bytes": 100
+  },
+  {
+   "name": "trigger_request",
+   "kind": "service-request",
+   "type": "example_interfaces/srv/Trigger_Request",
+   "interface": "example_interfaces/srv/Trigger",
+   "keyexpr": "0/fixture/proxy/trigger/example_interfaces::srv::dds_::Trigger_/RIHS01_cfeeee47f8105dd7685e4c92d46d4074669cb1c477402be1dea37486542a69e0",
+   "attachment": "010000000000000086efce9de8b1eb1810d0022dd263d765d778b695b6cce9446a",
+   "file": "trigger_request.cdr",
+   "bytes": 5
+  },
+  {
+   "name": "trigger_response",
+   "kind": "service-response",
+   "type": "example_interfaces/srv/Trigger_Response",
+   "interface": "example_interfaces/srv/Trigger",
+   "keyexpr": "0/fixture/rpc/trigger/example_interfaces::srv::dds_::Trigger_/RIHS01_cfeeee47f8105dd7685e4c92d46d4074669cb1c477402be1dea37486542a69e0",
+   "attachment": "010000000000000087abfa9de8b1eb1810d0022dd263d765d778b695b6cce9446a",
+   "file": "trigger_response.cdr",
+   "bytes": 22
+  },
+  {
+   "name": "twist_stamped",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/TwistStamped",
+   "interface": "geometry_msgs/msg/TwistStamped",
+   "keyexpr": "0/fixture/twist_stamped/geometry_msgs::msg::dds_::TwistStamped_/RIHS01_5f0fcd4f81d5d06ad9b4c4c63e3ea51b82d6ae4d0558f1d475229b1121db6f64",
+   "attachment": "020000000000000098565f7b7fb1eb1810c254fe5d8cce37e513ee6f1d58a3f3d6",
+   "file": "twist_stamped.cdr",
+   "bytes": 76
+  },
+  {
+   "name": "uint8_multi_array",
+   "kind": "topic",
+   "type": "std_msgs/msg/UInt8MultiArray",
+   "interface": "std_msgs/msg/UInt8MultiArray",
+   "keyexpr": "0/fixture/uint8_multi_array/std_msgs::msg::dds_::UInt8MultiArray_/RIHS01_5687e861b8d307a5e48b7515467ae7a5fc2daf805bd0ce6d8e9e604bade9f385/_buf_cpu",
+   "attachment": "0100000000000000b96d5e7b7fb1eb18109e4918a02765eb6296289a4eb3f52224",
+   "file": "uint8_multi_array.cdr",
+   "bytes": 53
+  },
+  {
+   "name": "wrench_stamped",
+   "kind": "topic",
+   "type": "geometry_msgs/msg/WrenchStamped",
+   "interface": "geometry_msgs/msg/WrenchStamped",
+   "keyexpr": "0/fixture/wrench_stamped/geometry_msgs::msg::dds_::WrenchStamped_/RIHS01_8dc3deaf06b2ab281f9f9a742a8961c328ca7cec16e3fd6586d3a5c83fa78f77",
+   "attachment": "0200000000000000a56f5f7b7fb1eb18102cdf1df737b78a4d31fe5fd8d98e15a7",
+   "file": "wrench_stamped.cdr",
+   "bytes": 76
+  },
+  {
+   "name": "wstring",
+   "kind": "topic",
+   "type": "example_interfaces/msg/WString",
+   "interface": "example_interfaces/msg/WString",
+   "keyexpr": "0/fixture/wstring/example_interfaces::msg::dds_::WString_/RIHS01_32033e06d9dfe5468c5d6e1dc8b7a23c8910bad071cfd4e151a951d580e68dd8",
+   "attachment": "0200000000000000e7ce5e7b7fb1eb18108bb21da182768c54c35fd9e22030a923",
+   "file": "wstring.cdr",
+   "bytes": 40
+  }
+ ]
+}
