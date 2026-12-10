@@ -5,3 +5,4 @@
 export const VERSION = "0.1.0";
 export * from "./cdr/index.js";
 export * from "./zenoh/index.js";
+export * from "./ros/index.js";

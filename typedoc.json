@@ -4,7 +4,8 @@
   "entryPoints": [
     "src/index.ts",
     "src/cdr/index.ts",
-    "src/zenoh/index.ts"
+    "src/zenoh/index.ts",
+    "src/ros/index.ts"
   ],
   "entryPointStrategy": "resolve",
   "tsconfig": "tsconfig.build.json",
@@ -33,6 +34,28 @@
     "ConstructorSignature"
   ],
   "treatWarningsAsErrors": true,
+  "intentionallyNotDocumented": [
+    "index.QoS.__type.default.__type.reliability",
+    "index.QoS.__type.default.__type.durability",
+    "index.QoS.__type.default.__type.history",
+    "index.QoS.__type.default.__type.depth",
+    "index.QoS.__type.sensorData.__type.reliability",
+    "index.QoS.__type.sensorData.__type.durability",
+    "index.QoS.__type.sensorData.__type.history",
+    "index.QoS.__type.sensorData.__type.depth",
+    "index.QoS.__type.transientLocal.__type.reliability",
+    "index.QoS.__type.transientLocal.__type.durability",
+    "index.QoS.__type.transientLocal.__type.history",
+    "index.QoS.__type.transientLocal.__type.depth",
+    "index.QoS.__type.staticTransforms.__type.reliability",
+    "index.QoS.__type.staticTransforms.__type.durability",
+    "index.QoS.__type.staticTransforms.__type.history",
+    "index.QoS.__type.staticTransforms.__type.depth",
+    "index.QoS.__type.services.__type.reliability",
+    "index.QoS.__type.services.__type.durability",
+    "index.QoS.__type.services.__type.history",
+    "index.QoS.__type.services.__type.depth"
+  ],
   "sourceLinkTemplate": "https://github.com/Yadunund/zenoh-ros-web/blob/{gitRevision}/{path}#L{line}",
   "highlightLanguages": [
     "bash",
