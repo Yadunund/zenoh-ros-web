@@ -7,7 +7,8 @@
     "src/zenoh/index.ts",
     "src/ros/index.ts",
     "src/viz/index.ts",
-    "src/viz/tf/index.ts"
+    "src/viz/tf/index.ts",
+    "src/nav2/index.ts"
   ],
   "entryPointStrategy": "resolve",
   "tsconfig": "tsconfig.build.json",

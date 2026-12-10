@@ -7,3 +7,4 @@ export * from "./cdr/index.js";
 export * from "./zenoh/index.js";
 export * from "./ros/index.js";
 export * from "./viz/index.js";
+export * as nav2 from "./nav2/index.js";
