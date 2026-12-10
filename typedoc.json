@@ -5,7 +5,8 @@
     "src/index.ts",
     "src/cdr/index.ts",
     "src/zenoh/index.ts",
-    "src/ros/index.ts"
+    "src/ros/index.ts",
+    "src/viz/tf/index.ts"
   ],
   "entryPointStrategy": "resolve",
   "tsconfig": "tsconfig.build.json",
