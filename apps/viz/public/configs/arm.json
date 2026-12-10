@@ -1,0 +1,18 @@
+{
+  "title": "Visualizer",
+  "router": "ws://127.0.0.1:7582",
+  "fixedFrame": "panda_link0",
+  "frames": ["panda_link0", "panda_link8", "panda_hand"],
+  "view": { "mode": "orbit", "distance": 2.6, "pitch": 0.5, "yaw": 0.9, "target": { "x": 0, "y": 0, "z": 0.45 } },
+  "packageUrls": {
+    "moveit_resources_panda_description": "share/moveit_resources_panda_description"
+  },
+  "displays": [
+    { "type": "grid", "options": { "cells": 10, "cellSize": 0.5, "color": "#9a948c" } },
+    { "type": "robot-model", "label": "Robot model", "options": { "topic": "/robot_description" } },
+    { "type": "effort", "label": "Joint effort", "enabled": false, "options": { "topic": "/robot_description" } },
+    { "type": "tf", "options": { "axesLength": 0.12, "showNames": false } }
+  ],
+  "tools": ["publish-point"],
+  "buttons": []
+}

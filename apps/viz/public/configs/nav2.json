@@ -1,0 +1,75 @@
+{
+  "title": "Visualizer",
+  "router": "ws://127.0.0.1:7582",
+  "fixedFrame": "map",
+  "frames": ["map", "odom", "base_link", "base_footprint"],
+  "view": {"mode": "topdown", "scale": 60, "target": {"x": 0, "y": 0}},
+  "packageUrls": {
+    "nav2_minimal_tb3_sim": "share/nav2_minimal_tb3_sim"
+  },
+  "displays": [
+    { "type": "grid", "options": {"cells": 40, "cellSize": 1, "color": "#9a948c"} },
+    { "type": "map", "label": "Map", "options": {"topic": "/map", "scheme": "map", "alpha": 1} },
+    { "type": "map", "label": "Global costmap", "options": {"topic": "/global_costmap/costmap", "scheme": "costmap", "alpha": 0.35} },
+    { "type": "map", "label": "Local costmap", "options": {"topic": "/local_costmap/costmap", "scheme": "costmap", "alpha": 0.5} },
+    { "type": "laser-scan", "label": "Laser scan", "options": {"topic": "/scan", "size": 0.05, "sizeMetres": true, "color": "#b3382c"} },
+    { "type": "path", "label": "Plan", "options": {"topic": "/plan", "color": "#2f6fb3", "width": 0.05} },
+    { "type": "polygon", "label": "Footprint", "options": {"topic": "/local_costmap/published_footprint", "color": "#2f6fb3", "width": 0.03} },
+    { "type": "pose", "label": "Goal pose", "options": {"topic": "/goal_pose", "shape": "arrow", "length": 0.6, "color": "#b3382c"} },
+    { "type": "particle-cloud", "label": "Particle cloud", "options": {"topic": "/particle_cloud", "shape": "arrow-flat", "color": "#2f6fb3"} },
+    { "type": "marker-array", "label": "Waypoints", "options": {"topic": "/waypoints"} },
+    { "type": "marker-array", "label": "Route graph", "options": {"topic": "/route_graph"} },
+    { "type": "robot-model", "label": "Robot model", "options": {"topic": "/robot_description"} },
+    { "type": "tf", "options": {"axesLength": 0.25, "showNames": false} }
+  ],
+  "tools": ["pose-estimate", "goal-pose", "nav2-goal", "publish-point", "costmap-cost"],
+  "panels": [
+    { "type": "nav2" },
+    { "type": "docking" },
+    { "type": "selector" },
+    { "type": "route-tool" }
+  ],
+  "buttons": [
+    {
+      "kind": "service",
+      "label": "Clear global costmap",
+      "service": "/global_costmap/clear_entirely_global_costmap",
+      "type": "nav2_msgs/srv/ClearEntireCostmap"
+    },
+    {
+      "kind": "action",
+      "label": "Go to waypoint A",
+      "action": "/navigate_to_pose",
+      "type": "nav2_msgs/action/NavigateToPose",
+      "goal": {
+        "pose": {
+          "header": {
+            "frame_id": "map"
+          },
+          "pose": {
+            "position": {
+              "x": 2.0,
+              "y": 0.5
+            },
+            "orientation": {
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "action",
+      "label": "Spin a quarter turn",
+      "action": "/spin",
+      "type": "nav2_msgs/action/Spin",
+      "goal": {
+        "target_yaw": 1.5708,
+        "time_allowance": {
+          "sec": 20
+        }
+      }
+    }
+  ]
+}
