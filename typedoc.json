@@ -6,6 +6,7 @@
     "src/cdr/index.ts",
     "src/zenoh/index.ts",
     "src/ros/index.ts",
+    "src/viz/index.ts",
     "src/viz/tf/index.ts"
   ],
   "entryPointStrategy": "resolve",
