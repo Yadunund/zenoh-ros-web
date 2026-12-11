@@ -1,0 +1,78 @@
+{
+  "title": "Visualizer",
+  "router": "ws://127.0.0.1:7582",
+  "fixedFrame": "map",
+  "view": {
+    "mode": "topdown",
+    "scale": 70
+  },
+  "displays": [
+    {
+      "type": "grid",
+      "options": {
+        "cells": 40,
+        "cellSize": 1,
+        "color": "#444444"
+      }
+    },
+    {
+      "type": "map",
+      "options": {
+        "topic": "/map",
+        "scheme": "map",
+        "alpha": 1
+      }
+    },
+    {
+      "type": "map",
+      "options": {
+        "topic": "/global_costmap/costmap",
+        "scheme": "costmap",
+        "alpha": 0.6
+      }
+    },
+    {
+      "type": "map",
+      "options": {
+        "topic": "/local_costmap/costmap",
+        "scheme": "costmap",
+        "alpha": 0.8
+      }
+    },
+    {
+      "type": "laser-scan",
+      "options": {
+        "topic": "/scan",
+        "size": 0.05,
+        "sizeMetres": true,
+        "color": "#ff3030"
+      }
+    },
+    {
+      "type": "path",
+      "options": {
+        "topic": "/plan",
+        "color": "#19ff00",
+        "width": 0.05
+      }
+    },
+    {
+      "type": "polygon",
+      "options": {
+        "topic": "/local_costmap/published_footprint",
+        "color": "#ffee00",
+        "width": 0.03
+      }
+    },
+    {
+      "type": "marker-array",
+      "options": {
+        "topic": "/markers"
+      }
+    },
+    {
+      "type": "tf",
+      "options": {}
+    }
+  ]
+}
