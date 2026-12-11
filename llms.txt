@@ -1,0 +1,40 @@
+# zenoh-ros-web
+
+> TypeScript library for building ROS 2 apps in the browser (visualizers, dashboards, teleop, robot UIs). The page
+> joins the ROS 2 graph directly over rmw_zenoh: a Zenoh client over WebSocket to a stock rmw_zenohd, CDR codecs, the
+> rmw_zenoh conventions (topics, services, actions, graph) and a three.js viewer with 33 RViz display types. No bridge.
+
+Install with `npm install zenoh-ros-web` (runtime dependency: three). The router needs a `ws/` listen endpoint:
+`ZENOH_CONFIG_OVERRIDE='listen/endpoints=["tcp/127.0.0.1:7491","ws/127.0.0.1:7492"]' ros2 run rmw_zenoh_cpp rmw_zenohd`.
+Subpath exports: `zenoh-ros-web/cdr`, `/zenoh`, `/ros`, `/viz`, `/viz/tf`, `/nav2`.
+
+## Start here
+
+- [AGENTS.md](AGENTS.md): which skill or doc to read for each task, commands and rules
+- [README.md](README.md): what the library does, a 30-second start, every display type
+- [skills/use-zenoh-ros-web/SKILL.md](skills/use-zenoh-ros-web/SKILL.md): build an app: router, session, node, topics, services, actions, viewer, panels, Nav2, React, apps/viz
+
+## Docs
+
+- [docs/usage.md](docs/usage.md): every layer with examples, display options, tools, panels, colours, Nav2 panels
+- [docs/architecture.md](docs/architecture.md): the design of each layer and the repository map
+- [docs/principles.md](docs/principles.md): the design rules and why each exists
+- [docs/results.md](docs/results.md): measured latency, memory and rendering numbers against other tools
+
+## Skills
+
+- [skills/add-converter/SKILL.md](skills/add-converter/SKILL.md): a display for a new message type
+- [skills/add-message-definitions/SKILL.md](skills/add-message-definitions/SKILL.md): custom message, service and action definitions
+- [skills/add-transport/SKILL.md](skills/add-transport/SKILL.md): a new transport behind the `Transport` interface
+- [skills/run-benchmarks/SKILL.md](skills/run-benchmarks/SKILL.md): run and extend the benchmark harness
+
+## Examples
+
+- [apps/viz/README.md](apps/viz/README.md): an RViz-like visualizer configured by one JSON file
+- [examples/react/README.md](examples/react/README.md): the viewer and tools used from React
+
+## Optional
+
+- [docs/benchmarks.md](docs/benchmarks.md): the benchmark harness in detail
+- [ROADMAP.md](ROADMAP.md): what is not built yet
+- [CONTRIBUTING.md](CONTRIBUTING.md): tests, hooks and conventions
