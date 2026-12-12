@@ -269,6 +269,11 @@ export class RobotModelDisplay extends ObjectDisplay {
     let m = this.cloned.get(template);
     if (!m) {
       m = (template as ShaderMaterial).clone();
+      // clone() copies uniform textures; the template's texture is shared instead, and the mesh cache frees it.
+      const uniforms = (template as ShaderMaterial).uniforms as Record<string, { value: unknown }>;
+      if (uniforms["uMap"]) {
+        (m.uniforms as Record<string, { value: unknown }>)["uMap"]!.value = uniforms["uMap"].value;
+      }
       m.userData["baseAlpha"] = 1;
       setShadedStyle(m, { alpha: this.options.alpha ?? 1 });
       this.cloned.set(template, m);

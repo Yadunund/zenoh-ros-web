@@ -6,7 +6,7 @@ What the library does not do yet, and directions it could take. Nothing here is 
 
 - Service and action servers in the browser. Clients exist; a page cannot yet answer a service or
   serve an action.
-- DepthCloud.
+- DepthCloud, and the `sensor_msgs/PointCloud` display (PointCloud2 is drawn).
 - Video codecs (H.264 image streams).
 - Nav2: the Route Tool keeps a node's coordinates as the GeoJSON file writes them, in the frame it names; nav2_route's loader
   transforms nodes of another frame into `map` through TF. FollowGPSWaypoints is not bundled (it uses geographic_msgs).

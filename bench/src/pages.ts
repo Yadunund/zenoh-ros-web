@@ -146,7 +146,14 @@ export async function servePages(): Promise<PageServer> {
     const url = new URL(req.url ?? "/", "http://localhost");
     const isShare = share !== null && url.pathname.startsWith(`${SHARE_PATH}/`);
     const root = isShare ? (share as string) : PAGES_OUT;
-    const rel = isShare ? url.pathname.slice(SHARE_PATH.length) : url.pathname;
+    let rel: string;
+    try {
+      // Package paths may hold spaces and other escaped characters (`package://pkg/My Model/mesh.glb`).
+      rel = decodeURIComponent(isShare ? url.pathname.slice(SHARE_PATH.length) : url.pathname);
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
     const file = path.join(root, path.normalize(rel).replace(/^(\.\.[/\\])+/, ""));
     if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end();

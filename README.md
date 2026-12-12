@@ -12,44 +12,48 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/app-nav2-drive.gif" width="800" alt="The included visualizer on a Nav2 simulation: set the pose, send a goal, the plan appears and the robot drives there">
+  <img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/hero.webp" width="100%" alt="A robot arm plugging a cable into a server card, with its three wrist cameras, beside a mobile robot crossing a warehouse with its map, costmaps, plan, scan, RGB-D cloud, camera and depth">
 </p>
 
 - 🔌 **No bridge.** The page speaks Zenoh to the stock `rmw_zenohd` over WebSocket: topics, services, actions and
   the graph, in the same CDR bytes ROS nodes exchange.
-- 🧭 **RViz displays as blocks.** 30 of RViz 2's 32 default displays, interactive markers and the Nav2 panels, each
-  usable alone in vanilla TS, React, Vue or Svelte. The only runtime dependency is three.js.
+- 🧭 **RViz displays as blocks.** 30 of RViz 2's 32 default displays, including interactive markers,
+  plus the Nav2 panels; each works alone in any UI framework ([React example](examples/react/README.md)).
+  The only runtime dependency is three.js.
 - 🤖 **Agent-ready.** [AGENTS.md](AGENTS.md), [skills](skills/README.md), [llms.txt](llms.txt) and TSDoc on every
   export: a coding agent builds your visualizer or dashboard from this repository alone.
 
 ## Try it in 30 seconds
 
-```sh
-ZENOH_CONFIG_OVERRIDE='listen/endpoints=["tcp/127.0.0.1:7491","ws/127.0.0.1:7492"]' ros2 run rmw_zenoh_cpp rmw_zenohd
-npm install zenoh-ros-web
+```bash
+git clone https://github.com/Yadunund/zenoh-ros-web && cd zenoh-ros-web
+pixi run -e viz viz-install    # builds the library and the visualizer
+pixi run -e viz viz-sim        # a router with a WebSocket endpoint and a Nav2 simulation
+pixi run -e viz viz-app        # http://127.0.0.1:8080/?config=nav2
 ```
 
-```ts
-import { createViewer } from "zenoh-ros-web/viz";
+[pixi](https://pixi.sh) brings ROS 2 and Node; nothing is installed system-wide. In your own app:
 
-const viewer = await createViewer({ canvas: document.querySelector("canvas")!, url: "ws://127.0.0.1:7492", fixedFrame: "map" });
+```ts
+import { createViewer } from "zenoh-ros-web/viz";   // npm install zenoh-ros-web
+
+const viewer = await createViewer({ canvas, url: "ws://127.0.0.1:7582", fixedFrame: "map" });
 viewer.addDisplay("map", { topic: "/map" });
 viewer.addDisplay("robot-model", {});
 ```
 
-ROS nodes join with `ZENOH_CONFIG_OVERRIDE='connect/endpoints=["tcp/127.0.0.1:7491"]'`. Topics, services and
-actions without the viewer: [Usage](docs/usage.md).
+Port 7582 is the `viz-sim` router: a stock `rmw_zenohd` with a `ws/` listen endpoint ([Usage](docs/usage.md)).
 
 ## Gallery
 
 <table>
   <tr>
-    <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/nav2-panels.png" width="420" alt="Nav2 route graph, waypoints and panels"><br>Nav2 route graph, waypoints and the Nav2 panels</td>
-    <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/depth-image.webp" width="420" alt="Compressed depth"><br>compressedDepth, PNG and RVL depth, colour-mapped</td>
+    <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/gallery/frustums.png" width="420" alt="Wrist cameras as frustums"><br>Three wrist cameras as frustums with their live images</td>
+    <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/gallery/cloudscan.png" width="420" alt="RGB-D cloud and laser scan"><br>RGB-D cloud and laser scan over the map</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/interactive-markers.webp" width="420" alt="Interactive markers"><br>Interactive markers: move, rotate, buttons and menus</td>
-    <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/point-cloud-rgb.webp" width="420" alt="RGB point cloud"><br>An RGB point cloud, from the received buffer to the GPU</td>
+    <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/gallery/plan.png" width="420" alt="Plan and sampled trajectories"><br>Plan, local costmap and the controller's sampled trajectories</td>
+    <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/gallery/app.png" width="420" alt="The visualizer with the Nav2 panels"><br>The included visualizer with the Nav2 panels</td>
   </tr>
 </table>
 
@@ -82,24 +86,39 @@ Or ask a coding agent: *"Build a React dashboard for my robot: battery from `/ba
 | Page memory over 2 min | 551 → 1034 MB | 681 → 2024 MB | 360 → 366 MB |
 | What you get | an app | a viewer | a library, and an app built from it |
 
-640 x 480 image at 31 Hz, frame counter read off the screen; machine and commands in [results](docs/results.md).
+Main-thread viewer; 640 x 480 image at 31 Hz, frame counter read off the screen.
+Machine and commands: [results](docs/results.md).
 
 ## Supported message types
 
 **30 of RViz 2's 32 default displays drawn, plus compressed clouds and depth, IMU, AMCL particles and a text log.**
 
 <table>
-  <tr><th>Category</th><th>ROS message</th><th>Drawn as</th><th></th></tr>
-  <tr><td>Robot model</td><td><code>robot_description</code>, <code>JointState</code></td><td>URDF meshes posed by TF or joint states; effort rings</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/robot-model.webp" width="360" alt="robot model"></td></tr>
-  <tr><td>TF</td><td><code>TFMessage</code></td><td>frames as axes with names and parent lines</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/tf.webp" width="360" alt="TF"></td></tr>
-  <tr><td>Maps and costmaps</td><td><code>OccupancyGrid</code>, <code>OccupancyGridUpdate</code></td><td>one texture per grid, stacked layers, RViz's costmap palette</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/map-layers.webp" width="360" alt="maps"></td></tr>
-  <tr><td>Points and clouds</td><td><code>PointCloud2</code>, <code>CompressedPointCloud2</code></td><td>points by any field through a colormap, with decay</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/point-cloud.webp" width="360" alt="point cloud"></td></tr>
-  <tr><td>Laser and range</td><td><code>LaserScan</code>, <code>Range</code></td><td>points by intensity or range; the range cone</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/laser-scan.webp" width="360" alt="laser scan"></td></tr>
-  <tr><td>Images and camera</td><td><code>Image</code>, <code>CompressedImage</code>, <code>CameraInfo</code></td><td>any encoding, JPEG, PNG, compressedDepth; image on its frustum</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/camera.webp" width="360" alt="camera"></td></tr>
-  <tr><td>Paths and poses</td><td><code>Path</code>, <code>Odometry</code>, <code>PoseStamped</code>, <code>PoseArray</code>, <code>PoseWithCovarianceStamped</code>, <code>ParticleCloud</code></td><td>plan, trail, arrows, covariance ellipsoid, particles</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/pose-covariance.webp" width="360" alt="poses"></td></tr>
-  <tr><td>Markers</td><td><code>Marker</code>, <code>MarkerArray</code>, <code>InteractiveMarkerUpdate</code></td><td>every marker type in a few batched draws; interactive controls</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/marker-array.webp" width="360" alt="markers"></td></tr>
-  <tr><td>Sensors and vectors</td><td><code>Imu</code>, <code>WrenchStamped</code>, <code>TwistStamped</code>, <code>AccelStamped</code>, <code>PointStamped</code></td><td>axes, arrows and points at the sensor's frame</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/wrench.webp" width="360" alt="vectors"></td></tr>
-  <tr><td>Other</td><td><code>Temperature</code>, <code>Illuminance</code>, <code>FluidPressure</code>, <code>RelativeHumidity</code>, <code>String</code></td><td>values as labels; a scrolling text log</td><td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/types/scalars.webp" width="360" alt="scalars"></td></tr>
+  <tr><td colspan="2" align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/image.webp" width="100%" alt="Images"><br><b>Images</b> · <code>Image</code>, <code>CompressedImage</code>: any number of cameras</td></tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/robot-model.webp" width="420" alt="Robot model"><br><b>Robot model</b> · <code>robot_description</code> + <code>/tf</code></td>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/tf.webp" width="420" alt="TF"><br><b>TF</b> · <code>TFMessage</code>: frames, names, parent links</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/depth-image.webp" width="420" alt="Depth"><br><b>Depth</b> · <code>Image</code> 32FC1 or 16UC1, colour-mapped</td>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/camera.webp" width="420" alt="Camera"><br><b>Camera</b> · <code>CameraInfo</code>: the image on its frustum</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/point-cloud.webp" width="420" alt="Point cloud"><br><b>Point cloud</b> · <code>PointCloud2</code>, packed <code>rgb</code> or any field</td>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/laser-scan.webp" width="420" alt="Laser scan"><br><b>Laser scan</b> · <code>LaserScan</code> in the scan frame</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/map.webp" width="420" alt="Maps and costmaps"><br><b>Maps and costmaps</b> · <code>OccupancyGrid</code>, stacked palettes</td>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/poses.webp" width="420" alt="Paths and poses"><br><b>Paths and poses</b> · <code>Path</code>, <code>Odometry</code>, poses, covariance</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/marker-array.webp" width="420" alt="Markers"><br><b>Markers</b> · <code>MarkerArray</code>: the controller's sampled trajectories</td>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/marker-mesh.webp" width="420" alt="Mesh markers"><br><b>Mesh markers</b> · <code>MESH_RESOURCE</code> glTF, DAE, STL, OBJ; <code>LINE_STRIP</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/types/wrench.webp" width="420" alt="Wrench"><br><b>Wrench</b> · <code>WrenchStamped</code> force and torque</td>
+    <td align="center" width="50%">Every other RViz default display, and IMU, AMCL particles, compressed clouds and a text log: <a href="docs/usage.md#the-built-in-displays">Usage</a></td>
+  </tr>
 </table>
 
 <details>
@@ -165,7 +184,7 @@ below it. [Architecture](docs/architecture.md).
 
 <table>
   <tr>
-    <td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/app-arm-drive.gif" height="320" alt="The visualizer on the Panda arm configuration"></td>
+    <td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/app-nav2-drive.gif" height="320" alt="The visualizer: set the pose, send a goal, the robot drives the plan"></td>
     <td><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/app-phone.png" height="320" alt="The visualizer at phone width"></td>
   </tr>
   <tr>
@@ -175,7 +194,7 @@ below it. [Architecture](docs/architecture.md).
 
 ```bash
 pixi run -e viz viz-install
-pixi run -e viz viz-sim      # Nav2 simulation; `viz-sim arm` for the Panda
+pixi run -e viz viz-sim      # Nav2 simulation; `viz-sim arm` for an arm
 pixi run -e viz viz-app      # http://127.0.0.1:8080/?config=nav2
 ```
 

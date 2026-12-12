@@ -6,7 +6,7 @@
 // cached per URL and cloned per use, so the geometry is shared and freed with the loader. The
 // COLLADA, glTF and OBJ loaders are three's (MIT licence) and are loaded as lazy chunks on first use.
 
-import { BufferGeometry, Color, Group, Mesh, type Material, type Object3D } from "three";
+import { BufferGeometry, Color, Group, Mesh, type Material, type Object3D, type Texture } from "three";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import { disposeObject } from "../../gpu.js";
 import { createShadedMaterial } from "../shaded-material.js";
@@ -63,20 +63,39 @@ export function resolveMeshUrl(uri: string, options: ResolveOptions = {}): strin
 
 export type Fetch = (url: string) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
 
-function shadedFromColor(color: Color | null): Material {
-  return createShadedMaterial({ color: color ? color.getHex() : 0xcccccc, doubleSided: true });
+function shadedFromColor(color: Color | null, map: Texture | null = null): Material {
+  return createShadedMaterial({ color: color ? color.getHex() : 0xcccccc, doubleSided: true, map });
 }
 
-/** Replaces the materials of a parsed object by shaded ones that keep each material's colour. */
+/** A material's base-colour texture when its image has loaded (glTF waits for its textures; COLLADA loads them later, from paths a page cannot always resolve). */
+function loadedMap(material: (Material & { map?: Texture | null }) | undefined): Texture | null {
+  const image = material?.map?.image as { width?: number } | null | undefined;
+  return material?.map && image && (image.width ?? 0) > 0 ? material.map : null;
+}
+
+/** Replaces the materials of a parsed object by shaded ones that keep each material's colour and loaded base-colour texture. Materials shared by several meshes stay shared. */
 function simplify(root: Object3D): void {
+  const replaced = new Map<Material, Material>();
   root.traverse((o) => {
     const mesh = o as Mesh;
     if (!mesh.isMesh) return;
     if (!mesh.geometry.getAttribute("normal")) mesh.geometry.computeVertexNormals();
-    const original = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as (Material & { color?: Color }) | undefined;
-    mesh.material = shadedFromColor(original?.color ?? null);
-    original?.dispose();
+    const original = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as (Material & { color?: Color; map?: Texture | null }) | undefined;
+    let shaded = original ? replaced.get(original) : undefined;
+    if (!shaded) {
+      const map = mesh.geometry.getAttribute("uv") ? loadedMap(original) : null;
+      shaded = shadedFromColor(original?.color ?? null, map);
+      if (original) replaced.set(original, shaded);
+    }
+    mesh.material = shaded;
   });
+  for (const [original, shaded] of replaced) {
+    const kept = ((shaded as Material & { uniforms?: Record<string, { value: unknown }> }).uniforms?.["uMap"]?.value ?? null) as Texture | null;
+    const o = original as Material & { map?: Texture | null };
+    if (o.map && o.map !== kept) o.map.dispose();
+    o.map = null;
+    original.dispose();
+  }
 }
 
 async function parse(format: MeshFormat, bytes: ArrayBuffer): Promise<Object3D> {
