@@ -44,6 +44,25 @@ viewer.addDisplay("robot-model", {});
 
 Port 7582 is the `viz-sim` router: a stock `rmw_zenohd` with a `ws/` listen endpoint ([Usage](docs/usage.md)).
 
+## Build your own UI
+
+Pick the blocks you need; each works alone, in plain TypeScript or any UI framework.
+
+| Block | Import | For |
+|---|---|---|
+| Nodes, topics, services, actions, the ROS graph | `zenoh-ros-web/ros` | dashboards, teleop, buttons, topic pickers |
+| 3D viewer and the [displays below](#supported-message-types) | `zenoh-ros-web/viz` | custom visualizers, picking, `.rviz` import |
+| Image and scalar panels | `zenoh-ros-web/viz` | camera feeds and readouts beside or without the 3D view |
+| Tools: pose estimate, goal, publish point, select, measure | `zenoh-ros-web/viz` | operator input by mouse or touch |
+| Nav2 panels: Navigation 2, waypoints, Docking, Selector, Route Tool | `zenoh-ros-web/nav2` | operator pages for Nav2 robots |
+| TF buffer, no three.js | `zenoh-ros-web/viz/tf` | frame math in any UI |
+| Your own messages, displays, panels and tools | runtime `.msg` definitions, registries | extending without forking |
+
+Start from [`apps/viz`](apps/viz/README.md) (a full visualizer, one JSON file per robot) or
+[`examples/react`](examples/react/README.md) (a dashboard). Or ask a coding agent: *"Build a React dashboard for my robot:
+battery from `/battery_state`, the camera on `/camera/image_raw/compressed`, a top-down map with the plan, and buttons that
+call `/dock` and `/undock`."*
+
 ## Gallery
 
 <table>
@@ -56,38 +75,6 @@ Port 7582 is the `viz-sim` router: a stock `rmw_zenohd` with a `ws/` listen endp
     <td align="center"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/gallery/app.png" width="420" alt="The visualizer with the Nav2 panels"><br>The included visualizer with the Nav2 panels</td>
   </tr>
 </table>
-
-## Build your own app
-
-| App | Start from |
-|---|---|
-| A custom visualizer | `zenoh-ros-web/viz` and [`apps/viz`](apps/viz/README.md), configured by one JSON file |
-| A dashboard | `zenoh-ros-web/ros` in your UI framework, the image and scalar panels: [`examples/react`](examples/react/README.md) |
-| Teleop and mission control | publishers, service and action clients, the goal and pose tools |
-| A Nav2 operator page | `zenoh-ros-web/nav2`: Navigation 2, waypoints, Docking, Selector, Route Tool |
-| Your own types and displays | runtime `.msg` definitions, converters, displays, panels and tools, without forking |
-
-Or ask a coding agent: *"Build a React dashboard for my robot: battery from `/battery_state`, the camera on
-`/camera/image_raw/compressed`, a top-down map with the plan, and buttons that call `/dock` and `/undock`."*
-
-## zenoh-ros-web vs bridges
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Yadunund/zenoh-ros-web/raw/media/paint-latency-dark.svg">
-    <img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/paint-latency-light.svg" width="800" alt="Publish-to-pixels latency per arm">
-  </picture>
-</p>
-
-| | foxglove_bridge + Lichtblick | rerun_ros_bridge + Rerun | zenoh-ros-web |
-|---|---|---|---|
-| Between ROS and the page | a bridge node | a bridge node | the stock `rmw_zenohd` |
-| Publish to pixels, p50 / p99 | 47.8 / 90.4 ms | 52.4 / 79.2 ms | 23.2 / 39.1 ms |
-| Page memory over 2 min | 551 → 1034 MB | 681 → 2024 MB | 360 → 366 MB |
-| What you get | an app | a viewer | a library, and an app built from it |
-
-Main-thread viewer; 640 x 480 image at 31 Hz, frame counter read off the screen.
-Machine and commands: [results](docs/results.md).
 
 ## Supported message types
 
@@ -216,7 +203,7 @@ Details: [ROADMAP.md](ROADMAP.md).
 ## Documentation
 
 [Usage](docs/usage.md) · [Architecture](docs/architecture.md) · [Principles](docs/principles.md) ·
-[Benchmarks](docs/benchmarks.md) · [Results](docs/results.md) · [Agents](AGENTS.md) · [Skills](skills/README.md) ·
+[Performance against other viewers](docs/results.md) · [Benchmarks](docs/benchmarks.md) · [Agents](AGENTS.md) · [Skills](skills/README.md) ·
 [Contributing](CONTRIBUTING.md) · API reference: `npm run docs`
 
 Development: `pixi run install && pixi run install-hooks`, then `pixi run precommit` (typecheck, lint, tests, API docs).

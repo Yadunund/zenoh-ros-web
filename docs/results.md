@@ -4,6 +4,18 @@ Measured results of the benchmark harness ([benchmarks.md](benchmarks.md) descri
 how each quantity is measured). Every table names the machine and the command that reproduces it. Numbers
 come from runs on one machine; rerun them on yours before relying on them.
 
+## At a glance
+
+| | foxglove_bridge + Lichtblick | rerun_ros_bridge + Rerun | zenoh-ros-web |
+|---|---|---|---|
+| Between ROS and the page | a bridge node | a bridge node | the stock `rmw_zenohd` |
+| Publish to pixels, p50 / p99 | 47.8 / 90.4 ms | 52.4 / 79.2 ms | 23.2 / 39.1 ms |
+| Page memory over 2 min | 551 → 1034 MB | 681 → 2024 MB | 360 → 366 MB |
+| What you get | an app | a viewer | a library, and an app built from it |
+
+Main-thread viewer, first run of each table below ([Publish to pixels](#publish-to-pixels),
+[Memory over two minutes](#memory-over-two-minutes)).
+
 ## Machine and versions
 
 | | |
