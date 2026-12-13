@@ -19,7 +19,7 @@ The `viz` pixi environment holds the Nav2 stack with `nav2_loopback_sim` (a simu
 description and `robot_state_publisher`. The app's own npm packages are in `apps/viz/package.json`.
 
 ```
-pixi run -e viz viz-install        # builds the library, then npm ci in apps/viz
+pixi run -e viz viz-install        # npm packages and builds of the library and the app
 pixi run -e viz viz-setup          # Chromium for the browser test
 pixi run -e viz viz-sim            # the router and the Nav2 simulation (`viz-sim arm`: the Panda arm)
 pixi run -e viz viz-app            # builds the app and serves http://127.0.0.1:8080/?config=nav2

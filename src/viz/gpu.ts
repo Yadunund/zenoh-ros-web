@@ -1,7 +1,15 @@
 // Copyright 2026 Yadunund Vijay
 // SPDX-License-Identifier: Apache-2.0
 
-import { BufferAttribute, DynamicDrawUsage, type BufferGeometry, type InstancedMesh, type Material, type Object3D, type Texture } from "three";
+import { BufferAttribute, Color, DynamicDrawUsage, LinearSRGBColorSpace, type BufferGeometry, type InstancedMesh, type Material, type Object3D, type Texture } from "three";
+
+/**
+ * A 0xRRGGBB colour for a shader that writes it to the canvas as it is. three's `new Color(hex)` converts
+ * to linear values, which only a shader that ends in `#include <colorspace_fragment>` turns back.
+ */
+export function canvasColor(hex: number): Color {
+  return new Color().setHex(hex, LinearSRGBColorSpace);
+}
 
 type AttributeArray = Float32Array | Uint8Array | Uint16Array | Uint32Array | Int8Array | Int16Array | Int32Array;
 

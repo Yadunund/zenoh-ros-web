@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workcell inspector</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232f49d1'/%3E%3Cpath d='M3 5h10M3 11h6' stroke='%23f4f6f2' stroke-width='2'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header>
+      <h1>Workcell inspector<span class="simulated">Panda arm, simulated</span></h1>
+      <div id="state" role="status"><span id="state-text">Connecting</span></div>
+      <div class="commands">
+        <span id="answer" class="answer" role="status"></span>
+        <button id="reset" hidden>Reset stop</button>
+        <button id="run" disabled>Start</button>
+        <label class="speed">Speed <input id="speed" type="range" min="10" max="100" step="5" value="100" disabled /> <span id="speed-text"></span></label>
+        <button id="theme" aria-label="Switch between light and dark"></button>
+      </div>
+    </header>
+    <section class="cell" aria-label="Robot">
+      <div id="finding">
+        <p class="where" id="when"></p>
+        <p id="title"></p>
+        <p id="detail"></p>
+      </div>
+      <div id="note" role="alert"><p id="note-title"></p><p id="note-text"></p></div>
+      <div class="stage">
+        <canvas id="cell"></canvas>
+        <div id="force-label" hidden></div>
+        <p class="key" id="ghost-key" hidden>Faint arm: where the robot is now</p>
+        <div class="shots" role="group" aria-label="Camera">
+          <button data-shot="cell" aria-pressed="true">Cell</button>
+          <button data-shot="tool" aria-pressed="false">Tool</button>
+        </div>
+      </div>
+      <div class="disturb" role="group" aria-labelledby="disturb-name">
+        <p id="disturb-name">Disturb the simulation</p>
+        <button id="misalign" disabled title="Offsets the next insertion by more than the bore's chamfer">Misalign next part</button>
+        <button id="slip" disabled title="Lets the part slide out of the gripper during the next lift">Drop next part</button>
+        <p id="disturb-answer" class="answer" role="status"></p>
+      </div>
+    </section>
+    <section class="charts" aria-label="Forces and torques">
+      <h2>Insertion force <span>by depth, N</span></h2>
+      <canvas id="force" role="img" aria-label="Axial force against insertion depth, over the range of good cycles"></canvas>
+      <h2>Joint torque <span><span id="basis"></span>; bar: share of the limit</span></h2>
+      <canvas id="torques" role="img" aria-label="Torque of the seven joints and the gripper opening over the cycle"></canvas>
+    </section>
+    <section class="phases" aria-label="Phases">
+      <h2>Where the time went</h2>
+      <canvas id="strip" role="img" aria-label="Phases of this cycle under the phases of the typical cycle"></canvas>
+    </section>
+    <section class="tape" aria-label="Time">
+      <div class="bar">
+        <h2>Last minutes <span>axial tool force; drag to go back</span></h2>
+        <button id="previous">Previous cycle</button>
+        <button id="next">Next cycle</button>
+        <button id="problem">Last problem</button>
+        <button id="play">Hold here</button>
+        <button id="live" hidden>Back to live, <span id="behind"></span></button>
+      </div>
+      <canvas id="tape" tabindex="0" role="slider" aria-label="Time" aria-valuemax="0"></canvas>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -4,7 +4,7 @@
 import { Group, Quaternion, Raycaster, Ray, Vector3, type Intersection, type Object3D } from "three";
 import type { Node, Publishable, RosPublisher, RosSubscription, ServiceClient, StandardMessages, StandardServices } from "../../../ros/index.js";
 import { QoS } from "../../../ros/index.js";
-import type { CameraInfo, DisplayContext, DisplayInputContext, FrameInfo } from "../../display.js";
+import type { DisplayContext, DisplayInputContext, FrameInfo } from "../../display.js";
 import type { ViewInput } from "../../input.js";
 import { ObjectDisplay } from "../../object-display.js";
 import { pickIntersections, type DisplayPick, type PickDetails } from "../../pick.js";
@@ -153,7 +153,6 @@ export class InteractiveMarkerDisplay extends ObjectDisplay {
   private readonly menus = new Map<number, OpenMenu>();
   private readonly raycaster = new Raycaster();
   private readonly statusLog: InteractiveMarkerStatus[] = [];
-  private lastFrame: FrameInfo | null = null;
   private interactive = true;
   private readonly transform = createTransform();
   /** The control each pick description this display made names (descriptions are compared by identity: control names can repeat across the title and a control). */
@@ -432,7 +431,6 @@ export class InteractiveMarkerDisplay extends ObjectDisplay {
   override update(frame: FrameInfo): void {
     const context = this.context;
     if (!context) return;
-    this.lastFrame = frame;
     if (frame.fixedFrame !== this.fixed) {
       // The poses of markers with stamps were taken into the old fixed frame: the client starts over, as RViz's does.
       this.fixed = frame.fixedFrame;
@@ -728,11 +726,6 @@ export class InteractiveMarkerDisplay extends ObjectDisplay {
     const entry = marker?.menuEntries.get(entryId);
     if (!marker || !entry || entry.command_type !== MenuCommand.FEEDBACK) return;
     this.publishFeedback(marker, FeedbackType.MENU_SELECT, open.control, open.point, entryId);
-  }
-
-  /** The camera of the last frame, for tests. */
-  get lastCamera(): CameraInfo | null {
-    return this.lastFrame?.camera ?? null;
   }
 
   protected override onDispose(): void {

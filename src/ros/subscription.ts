@@ -83,7 +83,7 @@ export class RosSubscription {
     this.keyexprs = bufferAware ? [key, `${key}/_buf_cpu`] : [key];
     const onSample = (s: HistorySample): void => this.dispatch(s);
     if (transientLocal) {
-      const h = subscribeWithHistory(ctx.transport, this.keyexprs, key, onSample, { depth: this.qos.depth, onError: ctx.onError });
+      const h = subscribeWithHistory(ctx.transport, this.keyexprs, key, onSample, { depth: this.qos.depth, publishers: () => ctx.transientLocalPublishers(topic), onError: ctx.onError });
       this.stop = () => h.close();
     } else {
       const subs: TransportSubscription[] = this.keyexprs.map((k) =>

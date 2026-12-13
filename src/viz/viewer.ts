@@ -177,6 +177,8 @@ export interface ViewerOptions {
   fixedFrame?: string;
   /** Background colour as 0xRRGGBB, or null for a transparent canvas. Default 0x202020. */
   background?: number | null;
+  /** Multisample antialiasing of the canvas; default true. False draws jagged edges but works around graphics drivers that lose objects from single frames. Not used with `renderer`. */
+  antialias?: boolean;
   /** The initial camera view. */
   view?: ViewOptions;
   /** Initial canvas width in CSS pixels. */
@@ -273,7 +275,7 @@ export class Viewer implements ViewerApi {
       this.ownsRenderer = false;
     } else {
       if (!opts.canvas) throw new Error("a viewer needs a canvas or a renderer");
-      this.renderer = new WebGLRenderer({ canvas: opts.canvas as HTMLCanvasElement, antialias: true, alpha: opts.background === null, powerPreference: "high-performance" });
+      this.renderer = new WebGLRenderer({ canvas: opts.canvas as HTMLCanvasElement, antialias: opts.antialias ?? true, alpha: opts.background === null, powerPreference: "high-performance" });
       this.ownsRenderer = true;
       try {
         const gl = (this.renderer as WebGLRenderer).getContext() as WebGL2RenderingContext;

@@ -576,6 +576,29 @@ describe("Marker and MarkerArray", () => {
     return { h, d };
   }
 
+  test.each([["marker"], ["marker-array"]] as const)("a %s latched before the display subscribed is drawn, and live ones after it", async (type) => {
+    const router = new MemoryRouter();
+    const array = type === "marker-array";
+    const qos = { qos: { ...QoS.transientLocal, depth: 10 } };
+    const pub = createNode(router.connect(), { name: "p" }).createPublisher<unknown>("/layout", `visualization_msgs/msg/${array ? "MarkerArray" : "Marker"}`, qos);
+    const template = decode<MarkerArray>("marker_array_shapes").message.markers[0] as Marker;
+    const publish = (id: number): void => {
+      const m = { ...template, ns: "latched", id, action: 0 };
+      pub.publish(array ? { markers: [m] } : m);
+    };
+    publish(1);
+    publish(2);
+    const h = new DisplayHost({ fixedFrame: "map", node: createNode(router.connect(), { name: "s" }) });
+    const d = new MarkerDisplay(type, { topic: "/layout" });
+    h.add(d);
+    await new Promise((r) => setTimeout(r, 50));
+    const ids = (): number[] => [...((d as unknown as { byNamespace: Map<string, Map<number, unknown>> }).byNamespace.get("latched")?.keys() ?? [])];
+    expect(ids()).toEqual([1, 2]);
+    publish(3);
+    expect(ids()).toEqual([1, 2, 3]);
+    h.dispose();
+  });
+
   test("every type of the captured array is drawn, and the shapes go to shared instanced batches", () => {
     const { h, d } = markerHost();
     const { message } = decode<MarkerArray>("marker_array_shapes");

@@ -26,7 +26,7 @@ robot UIs. The page talks to a stock `rmw_zenohd` over WebSocket; there is no br
 ## Developing the library
 
 - Layout: one folder per layer in `src/`; only `src/viz` imports three. `test/` mirrors `src/`; `test/live/` runs against
-  a real router. `apps/viz` and `examples/react` are separate packages built from the public exports.
+  a real router. `apps/viz`, `examples/react` and `examples/dashboards` are separate packages built from the public exports.
 - `bench/`: the benchmark harness ([docs/benchmarks.md](docs/benchmarks.md)).
 - Commands (pixi is for development only): `pixi run install`, `install-hooks` (once per clone), `build`, `typecheck`,
   `lint`, `test`, `test-live`, `precommit`, `router` (`rmw_zenohd` on `tcp/127.0.0.1:7491` and `ws/127.0.0.1:7492`;

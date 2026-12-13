@@ -16,3 +16,6 @@ apps/viz/sim/build
 examples/react/dist
 examples/react/node_modules
 docs/api
+examples/dashboards/*/dist
+examples/dashboards/node_modules
+__pycache__

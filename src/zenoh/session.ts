@@ -196,11 +196,16 @@ interface InterestEntry {
   abort?: (reason: Error) => void;
 }
 
+const IDLE_CHECKS = 5;
+
 interface RequestEntry {
   replies: QueryReply[];
   resolve: (r: QueryReply[]) => void;
   reject: (e: Error) => void;
   timer: ReturnType<typeof setTimeout> | undefined;
+  /** Checks for silence (`idleTimeoutMs`), and its checks in a row that found nothing new. */
+  idleTimer: ReturnType<typeof setInterval> | undefined;
+  quietChecks: number;
 }
 
 interface Reassembly {
@@ -442,6 +447,7 @@ export class Session implements Transport {
     for (const [id, req] of [...this.requests]) {
       this.requests.delete(id);
       if (req.timer) clearTimeout(req.timer);
+      clearInterval(req.idleTimer);
       req.reject(new Error(`query interrupted: ${reason}`));
     }
     for (const [id, i] of [...this.interests]) {
@@ -635,6 +641,8 @@ export class Session implements Transport {
       this.startStaleTimer();
     }
     acc.lastAt = Date.now();
+    const answered = acc.requestId === undefined ? undefined : this.requests.get(acc.requestId);
+    if (answered) answered.quietChecks = 0;
     acc.size += f.payload.byteLength;
     if (acc.size > MAX_REASSEMBLED) {
       this.reassembly.delete(channel);
@@ -932,6 +940,7 @@ export class Session implements Transport {
   private onResponse(m: Response): void {
     const req = this.requests.get(m.requestId);
     if (!req) return;
+    req.quietChecks = 0;
     const key = this.resolve(m.wireExpr);
     if (m.body.kind === "err") {
       const r: QueryReply = { keyexpr: key, kind: "err", payload: this.aligned(m.body.payload) };
@@ -949,6 +958,7 @@ export class Session implements Transport {
   private finishRequest(id: number, req: RequestEntry): void {
     this.requests.delete(id);
     if (req.timer) clearTimeout(req.timer);
+    clearInterval(req.idleTimer);
     req.resolve(req.replies);
   }
 
@@ -1129,7 +1139,18 @@ export class Session implements Transport {
         resolve,
         reject,
         timer: setTimeout(() => this.finishRequest(id, entry), timeoutMs + 500),
+        idleTimer: undefined,
+        quietChecks: 0,
       };
+      if (opts.idleTimeoutMs !== undefined) {
+        // Silence is counted in checks, not read off the clock: while the event loop is blocked the replies
+        // wait in the socket, and the checks missed meanwhile fire as one.
+        entry.idleTimer = setInterval(() => {
+          if (entry.replies.length === 0 || ++entry.quietChecks <= IDLE_CHECKS) return;
+          entry.replies.push({ keyexpr: "", kind: "err", payload: new TextEncoder().encode(`no final response, and no reply for ${opts.idleTimeoutMs} ms`), truncated: true });
+          this.finishRequest(id, entry);
+        }, opts.idleTimeoutMs / IDLE_CHECKS);
+      }
       this.requests.set(id, entry);
       const req: Parameters<typeof encodeRequest>[0] = { id, wireExpr: keyExpr(keyexpr), timeoutMs };
       if (opts.parameters) req.parameters = opts.parameters;

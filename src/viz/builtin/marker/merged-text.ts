@@ -66,11 +66,6 @@ export class MergedText {
     this.dirty = true;
   }
 
-  /** The number of members. */
-  get size(): number {
-    return this.members.size;
-  }
-
   /** The glyph batch, for tests and diagnostics. */
   get glyphs(): GlyphText {
     return this.text;

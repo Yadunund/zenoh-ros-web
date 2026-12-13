@@ -9,8 +9,9 @@
 // colour, an attribute mapped through a colormap, a packed rgb or rgba value, the position along
 // an axis, or a per-vertex rgba attribute. The size is in pixels or in metres.
 
-import { Color, ShaderMaterial, Vector2, type DataTexture, type Object3D, type Texture, type WebGLRenderer } from "three";
+import { ShaderMaterial, Vector2, type DataTexture, type Object3D, type Texture, type WebGLRenderer } from "three";
 import { createColormapTexture, lutHasAlpha, resolveColormap, updateColormapTexture, type Colormap, type OutOfRange } from "../colormap.js";
+import { canvasColor } from "../gpu.js";
 
 export type { Colormap } from "../colormap.js";
 
@@ -139,7 +140,7 @@ export function createPointsMaterial(layout: PointLayout = "xyz"): ShaderMateria
       uAxis: { value: 2 },
       uWrap: { value: 0 },
       uColormap: { value: createColormapTexture(resolveColormap("rainbow")) },
-      uColor: { value: new Color(0xffffff) },
+      uColor: { value: canvasColor(0xffffff) },
       uRange: { value: [0, 1] },
       uScan: { value: [0, 0, 0, 0] },
       uSegments: { value: null },
@@ -160,7 +161,7 @@ export function setPointStyle(material: ShaderMaterial, style: PointStyle): void
     material.userData["colormapAlpha"] = lutHasAlpha(lut);
   }
   if (style.outOfRange !== undefined) u["uWrap"]!.value = style.outOfRange === "wrap" ? 1 : 0;
-  if (style.color !== undefined) (u["uColor"]!.value as Color).setHex(style.color);
+  if (style.color !== undefined) u["uColor"]!.value = canvasColor(style.color);
   if (style.size !== undefined) u["uSize"]!.value = style.size;
   if (style.sizeMetres !== undefined) u["uSizeMetres"]!.value = style.sizeMetres ? 1 : 0;
   if (style.min !== undefined || style.max !== undefined) {

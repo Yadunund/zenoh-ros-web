@@ -5,7 +5,8 @@
 // world positions, a rectangle given in canvas pixels, and a text label anchored at a world position.
 // None of it is pickable and none of it is hidden by scene geometry.
 
-import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, LineLoop, Mesh, PlaneGeometry, Points, ShaderMaterial, Vector2, type Texture, type WebGLRenderer } from "three";
+import { BufferAttribute, BufferGeometry, DynamicDrawUsage, LineLoop, Mesh, PlaneGeometry, Points, ShaderMaterial, Vector2, type Texture, type WebGLRenderer } from "three";
+import { canvasColor } from "./gpu.js";
 import type { PickPoint } from "./pick.js";
 
 const SIZE = new Vector2();
@@ -66,7 +67,7 @@ export class RingMarkers {
     geometry.setAttribute("position", this.attribute);
     geometry.setDrawRange(0, 0);
     this.material = overlayMaterial(
-      new ShaderMaterial({ vertexShader: RING_VERTEX, fragmentShader: RING_FRAGMENT, uniforms: { uSize: { value: options.sizePx }, uColor: { value: new Color(options.color) }, uFilled: { value: options.filled ? 1 : 0 } } }),
+      new ShaderMaterial({ vertexShader: RING_VERTEX, fragmentShader: RING_FRAGMENT, uniforms: { uSize: { value: options.sizePx }, uColor: { value: canvasColor(options.color) }, uFilled: { value: options.filled ? 1 : 0 } } }),
     );
     this.object = new Points(geometry, this.material);
     this.object.frustumCulled = false;
@@ -75,11 +76,6 @@ export class RingMarkers {
     this.object.onBeforeRender = (renderer: WebGLRenderer) => {
       (this.material.uniforms as Record<string, { value: number }>)["uSize"]!.value = options.sizePx * renderer.getPixelRatio();
     };
-  }
-
-  /** The number of markers shown. */
-  get count(): number {
-    return this.object.geometry.drawRange.count;
   }
 
   /** Shows a marker at each point, at most the capacity. */
@@ -132,7 +128,7 @@ export class ScreenRect {
     this.attribute.setUsage(DynamicDrawUsage);
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", this.attribute);
-    this.material = overlayMaterial(new ShaderMaterial({ vertexShader: RECT_VERTEX, fragmentShader: RECT_FRAGMENT, uniforms: { uViewport: { value: new Vector2(1, 1) }, uColor: { value: new Color(color) } } }));
+    this.material = overlayMaterial(new ShaderMaterial({ vertexShader: RECT_VERTEX, fragmentShader: RECT_FRAGMENT, uniforms: { uViewport: { value: new Vector2(1, 1) }, uColor: { value: canvasColor(color) } } }));
     this.object = new LineLoop(geometry, this.material);
     this.object.frustumCulled = false;
     this.object.renderOrder = RENDER_ORDER;

@@ -125,6 +125,14 @@ and `createNav2Panel(navigator).element`; likewise `DockingController` / `create
 are bundled (`NAV2_DEFINITIONS`, `registerNav2Definitions(node)`); the ParticleCloud display is the `particle-cloud` display type.
 Style the views through their `nav2-*` classes. Details: `docs/usage.md`, "Nav2 panels and tools".
 
+### Theme from the project's tokens
+
+If the project has a `tokens.css` (CSS custom properties `--canvas`, `--surface`, `--ink`, `--quiet`, `--line`, `--accent`, `--good`,
+`--warn`, `--bad`, fonts, `--radius`), style from it and invent no colours: `var(--name)` in CSS and the `nav2-*` panel classes, and
+`tokenColor("accent")` for display options, re-applied inside `watchTheme(() => display.setOptions({...}))`. A viewer's `background`
+is fixed at creation, so use `background: null` over a CSS background. The viewer's context menu follows the tokens by itself.
+Worked example: `examples/dashboards/fleet` (`src/tokens.css`, `src/theme.ts`). Details: `docs/usage.md`, "Theme from design tokens".
+
 ### Dashboards
 
 A dashboard needs no viewer: subscribe with the `ros` layer and render with any UI framework.

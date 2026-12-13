@@ -131,6 +131,7 @@ export function serveViewer(setup?: (registry: DisplayRegistry) => void, scope: 
         fixedFrame: msg.fixedFrame,
         view: msg.view,
         background: msg.background,
+        antialias: msg.antialias,
         width: msg.width,
         height: msg.height,
         pixelRatio: msg.pixelRatio,

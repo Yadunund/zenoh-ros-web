@@ -8,7 +8,6 @@
 
 import {
   BufferAttribute,
-  Color,
   DoubleSide,
   DynamicDrawUsage,
   InstancedBufferGeometry,
@@ -17,19 +16,15 @@ import {
   Mesh,
   ShaderMaterial,
 } from "three";
+import { canvasColor } from "../gpu.js";
 
 const FLOATS = 7;
 
-const VERTEX = /* glsl */ `
-uniform float uWidth;
-uniform vec4 uColor;
-uniform int uVertexColors;
-in vec3 iStart;
-in vec3 iEnd;
-in vec4 iColorA;
-in vec4 iColorB;
-out vec4 vColor;
-void main() {
+/**
+ * GLSL that stretches a quad between the ends `iStart` and `iEnd` of a segment, `width` metres thick and facing
+ * the camera, and writes `gl_Position`. `along` is 0 at the start and 1 at the end.
+ */
+export const segmentVertex = (width: string): string => /* glsl */ `
   vec4 a = modelViewMatrix * vec4(iStart, 1.0);
   vec4 b = modelViewMatrix * vec4(iEnd, 1.0);
   float along = position.x;
@@ -42,12 +37,24 @@ void main() {
   vec3 s = cross(dir, toPoint);
   float sl = length(s);
   s = sl > 1e-6 ? s / sl : vec3(0.0, 1.0, 0.0);
-  pos += s * side * uWidth * 0.5 + dir * (along * 2.0 - 1.0) * uWidth * 0.5;
-  gl_Position = projectionMatrix * vec4(pos, 1.0);
+  pos += s * side * ${width} * 0.5 + dir * (along * 2.0 - 1.0) * ${width} * 0.5;
+  gl_Position = projectionMatrix * vec4(pos, 1.0);`;
+
+const VERTEX = /* glsl */ `
+uniform float uWidth;
+uniform vec4 uColor;
+uniform int uVertexColors;
+in vec3 iStart;
+in vec3 iEnd;
+in vec4 iColorA;
+in vec4 iColorB;
+out vec4 vColor;
+void main() {
+  ${segmentVertex("uWidth")}
   vColor = uVertexColors == 1 ? mix(iColorA, iColorB, along) : uColor;
 }`;
 
-const FRAGMENT = /* glsl */ `
+export const LINE_FRAGMENT = /* glsl */ `
 in vec4 vColor;
 void main() {
   if (vColor.a <= 0.0) discard;
@@ -81,7 +88,7 @@ export class ThickLines {
   constructor(style: LineStyle = {}) {
     this.material = new ShaderMaterial({
       vertexShader: VERTEX,
-      fragmentShader: FRAGMENT,
+      fragmentShader: LINE_FRAGMENT,
       uniforms: { uWidth: { value: style.width ?? 0.03 }, uColor: { value: [1, 1, 1, 1] }, uVertexColors: { value: 0 } },
       side: DoubleSide,
     });
@@ -100,7 +107,7 @@ export class ThickLines {
     if (style.width !== undefined) u["uWidth"]!.value = style.width;
     if (style.color !== undefined || style.alpha !== undefined) {
       if (style.alpha !== undefined) this.alphaSeen = style.alpha;
-      const c = new Color(style.color ?? 0xffffff);
+      const c = canvasColor(style.color ?? 0xffffff);
       const rgba = u["uColor"]!.value as number[];
       if (style.color !== undefined) {
         rgba[0] = c.r;
@@ -143,10 +150,5 @@ export class ThickLines {
     this.buffer.addUpdateRange(0, points * FLOATS);
     this.geometry.instanceCount = segments;
     this.object.visible = segments > 0;
-  }
-
-  /** The number of segments drawn. */
-  get segments(): number {
-    return this.geometry.instanceCount;
   }
 }

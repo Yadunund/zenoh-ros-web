@@ -9,8 +9,11 @@
 import type { Registry } from "../cdr/index.js";
 import type { CodecMode } from "../cdr/index.js";
 import type { Transport } from "../zenoh/index.js";
+import { gidHex } from "./attachment.js";
 import { Graph } from "./graph.js";
-import { makeEntity, zidHex, type Entity, type EntityKind, type NodeIdentity, type TopicIdentity } from "./liveliness.js";
+import { entityGid, makeEntity, parseEntity, topicPublisherTokens, zidHex, type Entity, type EntityKind, type NodeIdentity, type TopicIdentity } from "./liveliness.js";
+import { Durability } from "./qos.js";
+import type { HistoryPublisher } from "./transient-local.js";
 import { RosTypes } from "./types.js";
 
 /** Options of a context, and of the node that creates it. */
@@ -112,6 +115,17 @@ export class RosContext {
         this._graph.removeLocal(entity.keyexpr);
       },
     };
+  }
+
+  /** The transient-local publishers of a topic alive now, with the number of samples each keeps. */
+  async transientLocalPublishers(topic: string): Promise<HistoryPublisher[]> {
+    const tokens = await this.transport.livelinessGet(topicPublisherTokens(this.domainId, topic));
+    const out: HistoryPublisher[] = [];
+    for (const token of tokens) {
+      const entity = parseEntity(token);
+      if (entity?.topic?.qos.durability === Durability.TransientLocal) out.push({ gid: gidHex(entityGid(entity)), depth: entity.topic.qos.depth });
+    }
+    return out;
   }
 
   /** Registers something to stop when the context closes. */

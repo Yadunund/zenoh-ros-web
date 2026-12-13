@@ -57,7 +57,8 @@ export interface QueryReply {
   encoding?: Encoding;
   /**
    * An `err` reply made by the transport, not by a queryable: a reply that was cut off on the way (a
-   * router drops a fragmented reply that its link to us cannot take in time) and never completed.
+   * router drops a fragmented reply that its link to us cannot take in time) and never completed, or
+   * replies that stopped without the final response (`idleTimeoutMs`).
    */
   truncated?: boolean;
 }
@@ -100,6 +101,11 @@ export interface QueryOptions {
   attachment?: Uint8Array;
   /** How long the router waits for replies. Default 10 s. */
   timeoutMs?: number;
+  /**
+   * Ends the query with a truncated reply when, after its first reply, nothing of it arrives for this
+   * long: a router that drops the final response otherwise keeps the query open for `timeoutMs`.
+   */
+  idleTimeoutMs?: number;
   /** Query target: 0 best matching, 1 all, 2 all complete. */
   target?: number;
 }

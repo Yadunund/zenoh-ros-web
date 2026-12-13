@@ -20,6 +20,7 @@ import {
   keyExpr,
 } from "../../src/zenoh/messages.js";
 import { Session, type SessionOptions } from "../../src/zenoh/session.js";
+import type { QueryReply } from "../../src/zenoh/index.js";
 
 let router: FakeRouter;
 
@@ -220,6 +221,34 @@ test("a reply whose fragments stop ends its query with a truncated reply at once
   expect(warnings.some((w) => w.includes("unfinished reply"))).toBe(true);
   // The query is over: a final response that arrives later changes nothing.
   router.push(undefined, encodeResponseFinal(id));
+});
+
+test("with idleTimeoutMs a query whose replies stop without a final response ends early; without it, at its timeout", async () => {
+  const s = await open();
+  const ask = (opts: { idleTimeoutMs?: number }): { replies: () => QueryReply[] | undefined; reply: () => void } => {
+    let got: QueryReply[] | undefined;
+    void s.get("some/key", { timeoutMs: 10_000, ...opts }).then((r) => (got = r));
+    const req = router.networkSent().filter((m) => m.kind === "request").at(-1);
+    const id = req && req.kind === "request" ? req.id : -1;
+    return { replies: () => got, reply: () => router.push(undefined, encodeResponse({ requestId: id, wireExpr: keyExpr("some/key"), body: { kind: "put", payload: new Uint8Array(8) } })) };
+  };
+  const silent = ask({ idleTimeoutMs: 1000 });
+  const patient = ask({});
+  // Nothing answered yet: a slow queryable is not cut short.
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(silent.replies()).toBeUndefined();
+  for (let i = 0; i < 3; i++) {
+    silent.reply();
+    patient.reply();
+    await vi.advanceTimersByTimeAsync(800);
+    expect(silent.replies()).toBeUndefined();
+  }
+  await vi.advanceTimersByTimeAsync(600);
+  expect(silent.replies()?.map((r) => r.kind)).toEqual(["put", "put", "put", "err"]);
+  expect(silent.replies()?.at(-1)?.truncated).toBe(true);
+  expect(patient.replies()).toBeUndefined();
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(patient.replies()).toHaveLength(3);
 });
 
 test("a fragmented push that stops is discarded after the fragment timeout without ending any query", async () => {

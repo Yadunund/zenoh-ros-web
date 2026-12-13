@@ -71,7 +71,7 @@ export class Control {
   /** Builds the control and the visuals of its markers. `owners` maps each visual's owner back to it, for picking. */
   constructor(
     msg: InteractiveMarkerControlMsg,
-    private readonly host: VisualHost,
+    host: VisualHost,
     readonly marker: InteractiveMarker,
     owners: Map<MarkerOwner, Control>,
     rotation = 0,
@@ -253,11 +253,6 @@ export class InteractiveMarker {
   constructor(name: string, parts: MarkerParts) {
     this.name = name;
     this.parts = parts;
-  }
-
-  /** The description control, when the marker has a description. */
-  get descriptionControl(): Control | null {
-    return this.description_;
   }
 
   /** Whether the marker has a menu. */

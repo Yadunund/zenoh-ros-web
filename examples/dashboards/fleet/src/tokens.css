@@ -1,0 +1,42 @@
+/* Copyright 2026 Yadunund Vijay
+   SPDX-License-Identifier: Apache-2.0 */
+
+/* Design tokens: the roles every page of the project is styled from (HTML through var(), the 3D scene through tokenColor). */
+:root {
+  --canvas: #dfe4e5; --surface: #f3f5f5; --ink: #151c20; --quiet: #4a565c; --line: #c2cacd;
+  --accent: #1763d6; --accent-soft: #d6e4fb;
+  --good: #12804a; --good-soft: #cfeedd;
+  --warn: #b88a00; --warn-soft: #f3e6bd;
+  --bad: #b8102c; --bad-soft: #f6d3d9;
+  --font-body: Barlow, system-ui, sans-serif; --font-mono: ui-monospace, monospace; --font-display: "Barlow Condensed", Barlow, sans-serif;
+  --radius: 4px;
+  /* The dashboard's own names. */
+  --rack: #b3bdc1; --wall: #9aa6ab; --ink-3: #7c888e;
+  --on-bad: #ffffff; --on-warn: #14100a; --bad-ink: #a50d26;
+  --body: #4d5a61; --deck: #a8b3b8; --calm: #b9c2c6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0f1417; --surface: #1b2125; --ink: #edf1f2; --quiet: #a3aeb4; --line: #333e44;
+    --accent: #3f8cff; --accent-soft: #1d2f4d;
+    --good: #3fb97a; --good-soft: #123a29;
+    --warn: #c1971a; --warn-soft: #3a2f0c;
+    --bad: #e8303a; --bad-soft: #4a1a1f;
+    --rack: #3a454c; --wall: #2a3338; --ink-3: #6f7c84;
+    --bad-ink: #ff8b8b;
+    --body: #c3ccd0; --deck: #4b575e; --calm: #4a555b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #0f1417; --surface: #1b2125; --ink: #edf1f2; --quiet: #a3aeb4; --line: #333e44;
+  --accent: #3f8cff; --accent-soft: #1d2f4d;
+  --good: #3fb97a; --good-soft: #123a29;
+  --warn: #c1971a; --warn-soft: #3a2f0c;
+  --bad: #e8303a; --bad-soft: #4a1a1f;
+  --rack: #3a454c; --wall: #2a3338; --ink-3: #6f7c84;
+  --bad-ink: #ff8b8b;
+  --body: #c3ccd0; --deck: #4b575e; --calm: #4a555b;
+  color-scheme: dark;
+}

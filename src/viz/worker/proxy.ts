@@ -21,6 +21,7 @@ export interface WorkerViewerOptions {
   fixedFrame: string;
   view: ViewOptions;
   background: number | null;
+  antialias: boolean;
   tfCacheS: number | null;
   onError: (error: Error) => void;
   onToolEvent?: (event: ToolEvent) => void;
@@ -105,6 +106,7 @@ export class WorkerViewer implements ViewerApi {
         fixedFrame: opts.fixedFrame,
         view: opts.view,
         background: opts.background,
+        antialias: opts.antialias,
         tfCacheS: opts.tfCacheS,
       },
       [offscreen],

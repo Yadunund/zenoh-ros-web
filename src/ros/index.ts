@@ -26,7 +26,7 @@ export { ddsTypeName, rosTypeName, topicKeyexpr, expandName } from "./names.js";
 export { entityKeyexpr, parseEntity, entityGid, makeEntity, domainTokens } from "./liveliness.js";
 export type { Entity, EntityKind, NodeIdentity, TopicIdentity } from "./liveliness.js";
 export { gidOf } from "./xxh3.js";
-export { PublicationCache, subscribeWithHistory } from "./transient-local.js";
+export { PublicationCache, subscribeWithHistory, type HistoryPublisher } from "./transient-local.js";
 export {
   ActionClient,
   ActionGoalRejectedError,

@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { Group, Matrix4, Quaternion, Vector3, type Intersection, type Object3D, type Ray } from "three";
-import type { StandardMessages } from "../../../ros/index.js";
-import type { RosSubscription } from "../../../ros/index.js";
+import { QoS, type QosProfile, type StandardMessages } from "../../../ros/index.js";
+import type { Node, RosSubscription } from "../../../ros/index.js";
 import type { DisplayContext, FrameInfo } from "../../display.js";
-import { ObjectDisplay } from "../../object-display.js";
 import { BoxTester, type BoxQuery, type DisplayBoxPick, type DisplayPick, type PickDetails } from "../../pick.js";
 import { MessageStats, type DisplayStats } from "../../stats.js";
+import { SubscribingDisplay } from "../../subscribing-display.js";
 import { createTransform, LATEST } from "../../tf/index.js";
 import { MergedLines } from "./merged-lines.js";
 import { MergedText } from "./merged-text.js";
@@ -23,6 +23,8 @@ export const MarkerAction = { ADD: 0, MODIFY: 0, DELETE: 2, DELETEALL: 3 } as co
 export interface MarkerOptions {
   /** The topic of `Marker` or `MarkerArray` messages. */
   topic?: string | null;
+  /** The QoS of the subscription. Default: transient local with a depth of 100, so markers latched before the page opened appear; publishers of any durability match. */
+  qos?: QosProfile;
   /** Where `package://pkg/path` and `file://` mesh resources are served over HTTP: `<meshBaseUrl>/pkg/path`. Without it only http(s) URLs load and other meshes show a placeholder. */
   meshBaseUrl?: string | null;
   /** Only markers of these namespaces are shown; every namespace by default. */
@@ -34,6 +36,8 @@ export interface MarkerOptions {
   /** Replaces `fetch` for meshes (main-thread mode only: a function cannot be sent to a Worker). */
   fetch?: Fetch;
 }
+
+const MARKER_QOS: QosProfile = { ...QoS.transientLocal, depth: 100 };
 
 interface Entry {
   ns: string;
@@ -74,7 +78,7 @@ const IDENTITY = new Matrix4();
  * translucent) and text markers to one glyph batch, so a thousand cubes, lines or labels are one draw
  * call each. A marker is written to the GPU buffers once per frame, when the frame places it.
  */
-export class MarkerDisplay extends ObjectDisplay {
+export class MarkerDisplay extends SubscribingDisplay {
   /** True: frame-locked markers follow their frames as TF changes. */
   readonly followsTf = true;
   private options: MarkerOptions;
@@ -84,13 +88,11 @@ export class MarkerDisplay extends ObjectDisplay {
   private readonly resolve: { meshBaseUrl: string | null };
   private readonly batches: BatchSet;
   private readonly transform = createTransform();
-  private subscription: RosSubscription | null = null;
   private readonly reader = new MarkerReader();
   private readonly counters = new MessageStats();
   private seenVersion = -1;
   private seenFixed = "";
   private expiryTimer: ReturnType<typeof setTimeout> | null = null;
-  private nextExpiryMs = Infinity;
   /** The earliest expiry of any marker. */
   private minExpiryMs = Infinity;
   /** Markers drawn. */
@@ -124,17 +126,6 @@ export class MarkerDisplay extends ObjectDisplay {
     return null;
   }
 
-  protected override onAttach(context: DisplayContext): void {
-    if (this.topic) this.subscribe(this.topic, context);
-  }
-
-  override setTopic(topic: string | null): void {
-    this.topic = topic;
-    this.subscription?.close();
-    this.subscription = null;
-    if (topic && this.context) this.subscribe(topic, this.context);
-  }
-
   /** Applies new `namespaces`, `meshBaseUrl`, `alpha` or `color` options. */
   setOptions(options: Record<string, unknown>): void {
     const before = this.options;
@@ -146,30 +137,11 @@ export class MarkerDisplay extends ObjectDisplay {
     this.context?.requestRender();
   }
 
-  private subscribe(topic: string, context: DisplayContext): void {
-    const node = context.node;
-    if (!node) {
-      context.reportError(new Error(`display "${this.type}" has topic "${topic}" but the host has no ROS node`), this);
-      return;
-    }
-    const guard = (fn: () => void): void => {
-      try {
-        fn();
-      } catch (e) {
-        context.reportError(e, this);
-      }
-    };
+  protected subscribe(topic: string, node: Node): RosSubscription[] {
     // Raw payloads: the reader decodes each marker into one reused object (see `marker-reader.ts`).
     const array = this.type === "marker-array";
-    this.subscription = node.createRawSubscription(topic, array ? "visualization_msgs/msg/MarkerArray" : "visualization_msgs/msg/Marker", (payload, info) =>
-      this.handle(guard, () => this.feedPayload(payload, array), info),
-    );
-  }
-
-  private handle(guard: (fn: () => void) => void, fn: () => void, info: Parameters<MessageStats["end"]>[0]): void {
-    this.counters.begin();
-    guard(fn);
-    this.counters.end(info);
+    const type = array ? "visualization_msgs/msg/MarkerArray" : "visualization_msgs/msg/Marker";
+    return [node.createRawSubscription(topic, type, this.receive(this.counters, (payload) => this.feedPayload(payload, array)), { qos: this.options.qos ?? MARKER_QOS })];
   }
 
   /** Names the marker whose geometry was hit. */
@@ -334,11 +306,9 @@ export class MarkerDisplay extends ObjectDisplay {
 
   private scheduleExpiry(atMs: number): void {
     if (this.expiryTimer) clearTimeout(this.expiryTimer);
-    this.nextExpiryMs = atMs;
     this.expiryTimer = setTimeout(
       () => {
         this.expiryTimer = null;
-        this.nextExpiryMs = Infinity;
         this.context?.requestRender();
       },
       Math.max(0, atMs - this.now()) + 1,
@@ -428,8 +398,7 @@ export class MarkerDisplay extends ObjectDisplay {
   }
 
   protected override onDispose(): void {
-    this.subscription?.close();
-    this.subscription = null;
+    super.onDispose();
     if (this.expiryTimer) clearTimeout(this.expiryTimer);
     this.expiryTimer = null;
     this.removeAll();

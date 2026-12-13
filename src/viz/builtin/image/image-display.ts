@@ -5,9 +5,9 @@
 // the frame of the image's header. The pixels are drawn by an ImageSurface (see image-surface.ts).
 
 import { Group, Mesh, PlaneGeometry } from "three";
-import { QoS, type RosSubscription } from "../../../ros/index.js";
+import { QoS, type Node, type RosSubscription } from "../../../ros/index.js";
 import type { DisplayContext } from "../../display.js";
-import { ObjectDisplay } from "../../object-display.js";
+import { SubscribingDisplay } from "../../subscribing-display.js";
 import { MessageStats, now, type DisplayStats } from "../../stats.js";
 import type { MessageInfo } from "../../../ros/index.js";
 import { CompressedDecoder, showDecoded, type CompressedImageMessage } from "./compressed.js";
@@ -30,12 +30,11 @@ export interface ImageDisplayOptions extends ImageStyle {
 }
 
 /** Image (`compressed` false) or CompressedImage (`compressed` true) on a quad. */
-export class ImageDisplay extends ObjectDisplay {
+export class ImageDisplay extends SubscribingDisplay {
   private options: ImageDisplayOptions;
   private readonly root = new Group();
   private readonly surface: ImageSurface;
   private readonly mesh: Mesh;
-  private subscription: RosSubscription | null = null;
   private decoder: CompressedDecoder<{ info: MessageInfo | null; started: number }> | null = null;
   private readonly counters = new MessageStats();
 
@@ -89,14 +88,7 @@ export class ImageDisplay extends ObjectDisplay {
         (e) => context.reportError(e, this),
       );
     }
-    if (this.topic) this.subscribe(this.topic, context);
-  }
-
-  override setTopic(topic: string | null): void {
-    this.topic = topic;
-    this.subscription?.close();
-    this.subscription = null;
-    if (topic && this.context) this.subscribe(topic, this.context);
+    super.onAttach(context);
   }
 
   /** Applies new style, `width`, `plane`, `distance` or `frame` options. */
@@ -109,25 +101,13 @@ export class ImageDisplay extends ObjectDisplay {
     this.context?.requestRender();
   }
 
-  private subscribe(topic: string, context: DisplayContext): void {
-    const node = context.node;
-    if (!node) {
-      context.reportError(new Error(`display "${this.type}" has topic "${topic}" but the host has no ROS node`), this);
-      return;
-    }
-    const qos = (this.options.qos as object | undefined) ?? QoS.sensorData;
-    const handle = (fn: () => void, info: Parameters<MessageStats["end"]>[0]): void => {
-      this.counters.begin();
-      try {
-        fn();
-      } catch (e) {
-        context.reportError(e, this);
-      }
-      this.counters.end(info);
-    };
-    this.subscription = this.compressed
-      ? node.createSubscription<CompressedImageMessage>(topic, "sensor_msgs/msg/CompressedImage", (m, info) => this.decoder?.push(m, { info, started: now() }), { qos })
-      : node.createSubscription<ImageMessage>(topic, "sensor_msgs/msg/Image", (m, info) => handle(() => this.feed(m), info), { qos });
+  protected subscribe(topic: string, node: Node): RosSubscription[] {
+    const qos = { qos: (this.options.qos as object | undefined) ?? QoS.sensorData };
+    return [
+      this.compressed
+        ? node.createSubscription<CompressedImageMessage>(topic, "sensor_msgs/msg/CompressedImage", (m, info) => this.decoder?.push(m, { info, started: now() }), qos)
+        : node.createSubscription<ImageMessage>(topic, "sensor_msgs/msg/Image", this.receive(this.counters, (m) => this.feed(m)), qos),
+    ];
   }
 
   /** Shows an image as if it had arrived on the topic. */
@@ -160,8 +140,7 @@ export class ImageDisplay extends ObjectDisplay {
   }
 
   protected override onDispose(): void {
-    this.subscription?.close();
-    this.subscription = null;
+    super.onDispose();
     this.decoder?.dispose();
     this.mesh.geometry.dispose();
     this.surface.dispose();

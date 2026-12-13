@@ -1,0 +1,25 @@
+{
+  "name": "zenoh-ros-web-dashboards",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Three robot dashboards built on zenoh-ros-web",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "for d in fleet workcell stringline; do vite build $d --config vite.config.ts || exit 1; done"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.2.8",
+    "@fontsource/barlow": "5.2.8",
+    "@fontsource/barlow-condensed": "5.2.8",
+    "three": "0.187.0",
+    "zenoh-ros-web": "file:../.."
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.7"
+  }
+}

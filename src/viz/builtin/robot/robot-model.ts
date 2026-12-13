@@ -205,9 +205,10 @@ export class RobotModelDisplay extends ObjectDisplay {
     this.jointSubscription?.close();
     this.jointSubscription = null;
     const context = this.context;
+    // Without a node the caller feeds the joints (`feedJointState`); a topic it named cannot be served.
     if (!context || !(this.modeIsFk || this.options.effort)) return;
     if (!context.node) {
-      context.reportError(new Error(`display "${this.type}" needs joint states but the host has no ROS node`), this);
+      if (this.options.jointStatesTopic) context.reportError(new Error(`display "${this.type}" has topic "${this.options.jointStatesTopic}" but the host has no ROS node`), this);
       return;
     }
     this.jointSubscription = context.node.createSubscription<JointState>(

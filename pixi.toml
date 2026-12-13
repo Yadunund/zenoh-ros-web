@@ -121,8 +121,8 @@ ros-lyrical-moveit-resources-panda-description = "*"
 PLAYWRIGHT_BROWSERS_PATH = "$PIXI_PROJECT_ROOT/apps/viz/.browsers"
 
 [feature.viz.tasks]
-# One-time: the library's build, the arm's joint source and the app's npm packages, then the browser the e2e test drives.
-viz-install = "npm run build && cmake -S apps/viz/sim/joint_source -B apps/viz/sim/build -G Ninja -DCMAKE_BUILD_TYPE=Release && setarch -R cmake --build apps/viz/sim/build && cd apps/viz && npm ci"
+# One-time: the library's npm packages and build, the arm's joint source and the app's npm packages, then the browser the e2e test drives.
+viz-install = "npm ci && npm run build && cmake -S apps/viz/sim/joint_source -B apps/viz/sim/build -G Ninja -DCMAKE_BUILD_TYPE=Release && setarch -R cmake --build apps/viz/sim/build && cd apps/viz && npm ci"
 viz-setup = "cd apps/viz && npx playwright install chromium"
 # The router and a simulation behind it: `nav2` (the Nav2 stack on nav2_loopback_sim) or `arm` (the Panda arm).
 # The router listens on tcp/127.0.0.1:7581 (ROS processes) and ws/127.0.0.1:7582 (browsers); see apps/viz/sim/run.sh.

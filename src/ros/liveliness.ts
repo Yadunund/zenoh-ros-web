@@ -150,6 +150,11 @@ export function domainTokens(domain: number): string {
   return `${ADMIN_SPACE}/${domain}/**`;
 }
 
+/** The key expression of the tokens of every publisher of a topic. */
+export function topicPublisherTokens(domain: number, topic: string): string {
+  return `${ADMIN_SPACE}/${domain}/*/*/*/MP/*/*/*/${mangleName(topic)}/**`;
+}
+
 /** The hex form of a Zenoh id in key expressions: the id's bytes in reverse order. */
 export function zidHex(zid: Uint8Array): string {
   return Array.from(zid, (b) => b.toString(16).padStart(2, "0"))

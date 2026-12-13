@@ -13,6 +13,7 @@ export { DisplayHost } from "./host.js";
 export type { DisplayHostOptions } from "./host.js";
 export type { CameraInfo, Display, DisplayContext, DisplayHandle, DisplayInputContext, FrameInfo } from "./display.js";
 export { showContextMenu } from "./menu.js";
+export { tokenColor, watchTheme } from "./theme.js";
 export type { ContextMenuHandle, ContextMenuHandler, ContextMenuItem, ContextMenuRequest } from "./menu.js";
 export { MessageStats } from "./stats.js";
 export type { DisplayStats } from "./stats.js";
@@ -23,6 +24,7 @@ export type { BoxPickResult, BoxQuery, DisplayBoxPick, DisplayPick, PickDetails,
 export { DEFAULT_MAX_POINTS, PointRing } from "./builtin/decay.js";
 export type { FixedPoint, Pose, RingSegment, RingSegmentInit, RingSlot, RingStats } from "./builtin/decay.js";
 export { ObjectDisplay } from "./object-display.js";
+export { SubscribingDisplay } from "./subscribing-display.js";
 export { TopicDisplay } from "./topic-display.js";
 export { LatestDecoder } from "./transcoder.js";
 export type { TranscodeCounts, Transcoder, TranscoderSelector } from "./transcoder.js";

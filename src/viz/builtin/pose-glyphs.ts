@@ -44,7 +44,6 @@ export class PoseGlyphs {
   private readonly shaft: InstancedShape;
   private readonly head: InstancedShape;
   private readonly material = createShadedMaterial();
-  private count = 0;
 
   constructor(options: GlyphOptions = {}) {
     this.options = { shape: "arrow", color: 0xff5533, alpha: 1, ...DEFAULT_ARROW, ...stripUndefined(options) };
@@ -58,21 +57,11 @@ export class PoseGlyphs {
     this.apply();
   }
 
-  /** The number of poses drawn. */
-  get length(): number {
-    return this.count;
-  }
-
   /** The index of the pose that instance `instanceId` of `mesh` belongs to; -1 when `mesh` is not one of the glyphs'. */
   poseIndex(mesh: object, instanceId: number): number {
     if (mesh === this.shaft.mesh) return Math.floor(instanceId / (this.options.shape === "arrow" ? 1 : 3));
     if (mesh === this.head.mesh) return instanceId;
     return -1;
-  }
-
-  /** Instance sets that were replaced by larger ones, for diagnostics. */
-  get growths(): number {
-    return this.shaft.growths + this.head.growths;
   }
 
   setOptions(options: GlyphOptions): void {
@@ -118,7 +107,6 @@ export class PoseGlyphs {
 
   /** Draws the first `n` poses. */
   commit(n: number): void {
-    this.count = n;
     if (this.options.shape === "arrow") {
       this.shaft.commit(n);
       this.head.commit(n);

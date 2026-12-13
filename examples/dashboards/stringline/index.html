@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Stringline</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 1l5 14M9 1l5 14' stroke='%230B5FD0' stroke-width='2.4'/%3E%3C/svg%3E" />
+    <script>
+      const t = new URLSearchParams(location.search).get("theme") ?? localStorage.getItem("stringline-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+    </script>
+  </head>
+  <body data-link="connecting">
+    <header class="bar">
+      <h1><svg viewBox="0 0 22 16" aria-hidden="true"><path d="M2 1l5 14M9 1l5 14M16 1l2 5.6" /></svg>Stringline</h1>
+      <div class="routes" id="routes" role="radiogroup" aria-label="Sensor to follow"></div>
+      <span class="sim" title="The robot, its compute times and its pictures are simulated. Message timing is measured.">Simulated robot</span>
+      <span class="link" id="link" role="status"></span>
+      <button id="theme" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" /><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" /></svg><span id="themename"></span></button>
+    </header>
+
+    <main>
+      <section class="top">
+        <div class="say">
+          <p class="headline" id="headline"></p>
+          <p class="why" id="why"></p>
+          <div id="parts"></div>
+          <div class="stopping" id="stopping">
+            <div class="stophead">
+              <p id="stoptext"></p>
+              <label class="speed"><span>Top speed</span><input id="speed" type="range" min="0" max="1.6" step="0.1" disabled /><output id="speedout"></output></label>
+              <button id="hold" type="button" aria-pressed="false" disabled>Hold robot</button>
+            </div>
+            <canvas id="stopbar" aria-label="Stopping distance to scale"></canvas>
+          </div>
+        </div>
+        <figure class="picture">
+          <canvas id="picture" aria-label="Latest camera picture with the person's position as the wheels last knew it"></canvas>
+          <figcaption id="caption"></figcaption>
+        </figure>
+      </section>
+
+      <section class="graph" id="graph">
+        <div class="signs" id="signs"></div>
+        <canvas id="strings" aria-label="Train graph: one string per sensor frame, from shutter to wheels"></canvas>
+        <div class="tip" id="tip" hidden></div>
+        <div class="veil" id="veil"><div><strong id="veiltitle"></strong><span id="veiltext"></span></div></div>
+      </section>
+
+      <section class="foot">
+        <div class="legend" id="legend"></div>
+        <div class="past">
+          <h2 id="pasttitle">Oldest data each second</h2>
+          <canvas id="past"></canvas>
+        </div>
+        <div class="log"><h2 id="logtitle">Over budget</h2><ol id="incidents"></ol></div>
+        <div class="disturb"><h2>Disturb the simulation</h2><div id="disturb"></div></div>
+      </section>
+    </main>
+    <dialog id="card"></dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

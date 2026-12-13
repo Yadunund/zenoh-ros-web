@@ -103,6 +103,14 @@ export class LiveEnv {
     });
   }
 
+  /** Starts a Python script with the ROS environment's interpreter. */
+  spawnPython(name: string, script: string, args: string[] = []): Managed {
+    return this.processes.spawn(name, path.join(this.prefix, "bin/python"), [script, ...args], {
+      env: this.rosEnv,
+      logPath: path.join(this.logDir, `${name}.log`),
+    });
+  }
+
   /** Starts an executable of the bench's rclcpp build (bench/build/publisher) with the ROS environment. */
   spawnBench(name: string, binary: string, args: string[] = []): Managed {
     return this.processes.spawn(name, benchBinary(binary), args, {

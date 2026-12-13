@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, test } from "vitest";
-import { createContext, createNode, QoS } from "../../src/ros/index.js";
+import { createContext, createNode, parseAttachment, QoS } from "../../src/ros/index.js";
 import { cacheKeyexpr } from "../../src/ros/transient-local.js";
+import type { QueryReply } from "../../src/zenoh/index.js";
 import { MemoryRouter } from "./memory-transport.js";
 
 const tick = (ms = 20): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -112,6 +113,30 @@ describe("transient local", () => {
     expect(router.queryables.size).toBe(0);
   });
 
+  test("a history query that fails with the link is asked again when the link is back", async () => {
+    const router = new MemoryRouter();
+    createNode(router.connect(), { name: "p" }).createPublisher("/relink", "std_msgs/msg/String", { qos: QoS.transientLocal }).publish({ data: "kept" });
+    const transport = router.connect();
+    const real = transport.get.bind(transport);
+    let queries = 0;
+    transport.get = (key, opts) => {
+      queries++;
+      if (transport.state === "open" && queries > 1) return real(key, opts);
+      transport.setState("reconnecting");
+      return Promise.reject(new Error("link closed"));
+    };
+    const errors: string[] = [];
+    const got: string[] = [];
+    createNode(createContext(transport, { onError: (e) => errors.push(e.message) }), { name: "s" }).createSubscription("/relink", "std_msgs/msg/String", strings(got), { qos: QoS.transientLocal });
+    await tick(1500);
+    expect(queries).toBe(1);
+    expect(got).toEqual([]);
+    transport.setState("open");
+    await tick(50);
+    expect(got).toEqual(["kept"]);
+    expect(errors).toEqual([]);
+  });
+
   test("a failing history query is reported and live samples still flow", async () => {
     const router = new MemoryRouter();
     const sub = router.connect();
@@ -122,8 +147,9 @@ describe("transient local", () => {
     const node = createNode(createContext(sub, { onError: (e) => errors.push(e.message) }), { name: "s" });
     const got: string[] = [];
     node.createSubscription("/f", "std_msgs/msg/String", strings(got), { qos: QoS.transientLocal });
-    await tick();
-    expect(errors).toEqual(["link down"]);
+    await tick(2000);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("link down");
     sub.get = real;
     const pub = createNode(router.connect(), { name: "p" }).createPublisher("/f", "std_msgs/msg/String", { qos: QoS.transientLocal });
     pub.publish({ data: "live" });
@@ -223,5 +249,126 @@ describe("transient local", () => {
     await tick(100);
     expect(got).toEqual(["y"]);
     expect(calls).toBe(2);
+  });
+
+  describe("replies lost on the way", () => {
+    const LETTERS = ["a", "b", "c", "d", "e", "f"];
+
+    /** Subscribes to six latched samples through a transport whose `n`th history query returns `lose(replies, n)`. */
+    async function receive(lose: (replies: QueryReply[], n: number) => QueryReply[], pubDepth = 6, subDepth = 10) {
+      const router = new MemoryRouter();
+      const pub = createNode(router.connect(), { name: "p" }).createPublisher("/lossy", "std_msgs/msg/String", { qos: { ...QoS.transientLocal, depth: pubDepth } });
+      for (const data of LETTERS) pub.publish({ data });
+      const transport = router.connect();
+      const real = transport.get.bind(transport);
+      let queries = 0;
+      transport.get = async (key, opts) => lose(await real(key, opts), ++queries);
+      const errors: string[] = [];
+      const got: string[] = [];
+      createNode(createContext(transport, { onError: (e) => errors.push(e.message) }), { name: "s" }).createSubscription("/lossy", "std_msgs/msg/String", strings(got), { qos: { ...QoS.transientLocal, depth: subDepth } });
+      await tick(2500);
+      return { got, errors, queries };
+    }
+    const timeout: QueryReply = { keyexpr: "", kind: "err", payload: new TextEncoder().encode("Timeout") };
+
+    test.each<[string, (r: QueryReply[]) => QueryReply[]]>([
+      ["an error reply in place of some", (r) => [...r.slice(0, 2), timeout]],
+      ["an error reply in place of all", () => [timeout]],
+      ["a hole, with no error", (r) => r.filter((_, i) => i !== 3)],
+      ["the oldest, with no error", (r) => r.slice(2)],
+      ["the newest, with no error", (r) => r.slice(0, 4)],
+      ["all of them, with no error", () => []],
+    ])("%s: the history is asked for again and arrives whole and in order", async (_, lose) => {
+      const { got, errors } = await receive((r, n) => (n === 1 ? lose(r) : r));
+      expect(got).toEqual(LETTERS);
+      expect(errors).toEqual([]);
+    });
+
+    test("a loss that repeats is reported once, and what arrived is delivered", async () => {
+      const { got, errors, queries } = await receive((r) => r.filter((x) => parseAttachment(x.attachment)?.sequence !== 3n));
+      expect(got).toEqual(["a", "b", "d", "e", "f"]);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toContain("samples are missing");
+      // One that brought samples, then three in a row that brought nothing new.
+      expect(queries).toBe(4);
+    });
+
+    test("a lost answer to the question for the newest sample is not taken for an empty cache", async () => {
+      const { got, errors } = await receive((r, n) => (n === 1 ? r.slice(0, 4) : n === 2 ? [] : r));
+      expect(got).toEqual(LETTERS);
+      expect(errors).toEqual([]);
+    });
+
+    test("attempts that each bring more are repeated until the history is whole", async () => {
+      const { got, errors, queries } = await receive((r, n) => r.filter((_, i) => i % 5 === n % 5));
+      expect(got).toEqual(LETTERS);
+      expect(errors).toEqual([]);
+      expect(queries).toBe(5);
+    });
+
+    test("a cache shallower than the subscription is complete with one query", async () => {
+      const { got, errors, queries } = await receive((r) => r, 2);
+      expect(got).toEqual(["e", "f"]);
+      expect(errors).toEqual([]);
+      expect(queries).toBe(1);
+    });
+
+    /** A subscriber that is up before its publisher, on a link that loses the live samples in `lost`. */
+    async function live(lost: string[], durability: "transient_local" | "volatile", depth = 6) {
+      const router = new MemoryRouter();
+      const transport = router.connect();
+      const real = transport.declareSubscriber.bind(transport);
+      transport.declareSubscriber = (key, handler) => real(key, (s) => void (lost.includes(String(parseAttachment(s.attachment)?.sequence)) || handler(s)));
+      const get = transport.get.bind(transport);
+      let queries = 0;
+      transport.get = (key, opts) => (queries++, get(key, opts));
+      const errors: string[] = [];
+      const got: string[] = [];
+      createNode(createContext(transport, { onError: (e) => errors.push(e.message) }), { name: "s" }).createSubscription("/burst", "std_msgs/msg/String", strings(got), { qos: { ...QoS.transientLocal, depth } });
+      const pub = createNode(router.connect(), { name: "p" }).createPublisher("/burst", "std_msgs/msg/String", { qos: { ...QoS.transientLocal, durability, depth: 6 } });
+      await tick(900);
+      queries = 0;
+      for (const data of LETTERS) pub.publish({ data });
+      await tick(900);
+      return { got, errors, queries };
+    }
+
+    test.each([[["3"]], [["1", "2"]], [["2", "3", "4", "5"]]])("live samples %j lost: the hole is filled from the cache, in order", async (lost) => {
+      const { got, errors } = await live(lost, "transient_local");
+      expect(got).toEqual(LETTERS);
+      expect(errors).toEqual([]);
+    });
+
+    test("live samples of a volatile publisher that are lost stay lost, without errors or repeated queries", async () => {
+      const { got, errors, queries } = await live(["2", "4"], "volatile");
+      expect(got).toEqual(["a", "c", "e", "f"]);
+      expect(errors).toEqual([]);
+      expect(queries).toBeLessThanOrEqual(1);
+    });
+
+    test("with a depth of one, only the newest sample counts and a hole asks nothing", async () => {
+      const { got, queries } = await live(["3"], "transient_local", 1);
+      expect(got).toEqual(["a", "b", "d", "e", "f"]);
+      expect(queries).toBe(0);
+    });
+
+    test("an empty cache is asked a bounded number of times, reports nothing and does not delay live samples", async () => {
+      const router = new MemoryRouter();
+      const pub = createNode(router.connect(), { name: "p" }).createPublisher("/empty", "std_msgs/msg/String", { qos: QoS.transientLocal });
+      const transport = router.connect();
+      const real = transport.get.bind(transport);
+      let queries = 0;
+      transport.get = (key, opts) => (queries++, real(key, opts));
+      const errors: string[] = [];
+      const got: string[] = [];
+      createNode(createContext(transport, { onError: (e) => errors.push(e.message) }), { name: "s" }).createSubscription("/empty", "std_msgs/msg/String", strings(got), { qos: QoS.transientLocal });
+      await tick(100);
+      pub.publish({ data: "first" });
+      expect(got).toEqual(["first"]);
+      await tick(900);
+      expect(got).toEqual(["first"]);
+      expect(errors).toEqual([]);
+      expect(queries).toBe(3);
+    });
   });
 });

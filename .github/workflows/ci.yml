@@ -60,18 +60,18 @@ jobs:
           if-no-files-found: ignore
 
   app:
-    name: default visualizer (typecheck, lint, unit tests)
+    name: default visualizer and dashboards, installed as the README says
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: prefix-dev/setup-pixi@v0.8.1
         with:
           pixi-version: v0.78.0
-          environments: default
+          environments: viz
           locked: true
           cache: true
-      - run: pixi run install
-      - run: pixi run bash -c "cd apps/viz && npm ci"
-      - run: pixi run bash tools/app-tier.sh
+      - run: pixi run -e viz viz-install
+      - run: pixi run -e viz bash -c "cd examples/dashboards && npm ci"
+      - run: pixi run -e viz bash tools/app-tier.sh
         env:
           ZENOH_ROS_WEB_APP: "1"

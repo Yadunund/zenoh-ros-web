@@ -16,7 +16,7 @@ Subpath exports: `zenoh-ros-web/cdr`, `/zenoh`, `/ros`, `/viz`, `/viz/tf`, `/nav
 
 ## Docs
 
-- [docs/usage.md](docs/usage.md): every layer with examples, display options, tools, panels, colours, Nav2 panels
+- [docs/usage.md](docs/usage.md): every layer with examples, display options, tools, panels, colours, theming from CSS design tokens, Nav2 panels
 - [docs/architecture.md](docs/architecture.md): the design of each layer and the repository map
 - [docs/principles.md](docs/principles.md): the design rules and why each exists
 - [docs/results.md](docs/results.md): measured latency, memory and rendering numbers against other tools
@@ -32,6 +32,7 @@ Subpath exports: `zenoh-ros-web/cdr`, `/zenoh`, `/ros`, `/viz`, `/viz/tf`, `/nav
 
 - [apps/viz/README.md](apps/viz/README.md): an RViz-like visualizer configured by one JSON file
 - [examples/react/README.md](examples/react/README.md): the viewer and tools used from React
+- [examples/dashboards/README.md](examples/dashboards/README.md): three operator dashboards (fleet, workcell, data age) with simulated robots
 
 ## Optional
 

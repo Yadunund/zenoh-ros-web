@@ -13,7 +13,9 @@ const node = createNode(session, { name: "web_ui", namespace: "/ui" });
 ```
 
 Nodes can share a session. `node.close()` withdraws a node and its entities; `session.close()` ends the connection. The
-session reconnects after a router restart and the entities come back with it.
+session reconnects after a router restart and the entities come back with it. Only the first connection is not retried:
+`Session.open` rejects when no router answers, so a page that may start before its router calls it again.
+`session.onState(({ state, reason }) => ...)` reports `open`, `reconnecting` and `closed`.
 
 ## Publish and subscribe
 
@@ -45,6 +47,9 @@ node.createSubscription("/map", "nav_msgs/msg/OccupancyGrid", (map) => drawMap(m
 node.createSubscription("/tf_static", "tf2_msgs/msg/TFMessage", (tf) => addStatic(tf), { qos: QoS.staticTransforms });
 const goalMarker = node.createPublisher("/web/marker", "visualization_msgs/msg/Marker", { qos: QoS.transientLocal });
 ```
+
+The subscription's `depth` is the number of kept messages it asks each publisher for: `{ ...QoS.transientLocal, depth: 24 }`.
+Messages lost on the way are asked for again; a loss that remains is reported to the context's `onError`.
 
 ## Call a service
 
@@ -211,6 +216,8 @@ Options are copied to the Worker; pass large typed arrays as the third argument 
 them (`viewer.addDisplay("static-cloud", { points }, [points.buffer])`). Main-thread-only options (`scene`, `camera`,
 `renderer`, `node`, `tf`, `registry`) select main mode under `auto` and are an error with `mode: "worker"`.
 
+`antialias: false` turns multisampling off. Some graphics drivers lose large objects from single frames with it on.
+
 ### Your own scene, camera or renderer
 
 `DisplayHost` hosts displays on a scene you render:
@@ -298,7 +305,7 @@ viewer.addDisplay("text-log", { topic: "/rosout_text", lines: 10, corner: "botto
   poses, skipping those within `positionTolerance`/`angleTolerance` of the last.
 - **particle-cloud**: `nav2_msgs/ParticleCloud` (best effort), as nav2_rviz_plugins draws it: `shape` `arrow-flat` (default),
   `arrow-3d` or `axes`; length `weight * (maxLength - minLength) + minLength`, clamped.
-- **marker**, **marker-array**: every type and action, namespaces, lifetimes, `frame_locked`; `namespaces` filters; `color`
+- **marker**, **marker-array**: latched or live (`qos` overrides the subscription's), every type and action, namespaces, lifetimes, `frame_locked`; `namespaces` filters; `color`
   overrides and `alpha` multiplies every marker's. Meshes load over HTTP: `http(s)` as is, `package://pkg/path` and `file://`
   from `<meshBaseUrl>/pkg/path`; STL and glTF; a failed mesh shows a placeholder box.
 - **robot-model**: URDF from `topic` (default `/robot_description`, latched), `descriptionUrl` or `description` (no xacro).
@@ -480,6 +487,49 @@ for (const w of r.warnings) console.warn(w);   // what has no counterpart
 
 It never throws. `r.tools`, `r.images`, `r.panels` (Nav2 panels) and `r.nav2Tools` list the rest; the class table is in
 [apps/viz/README.md](../apps/viz/README.md#save-load-and-import).
+
+## Theme from design tokens
+
+A project keeps one generated `tokens.css`: custom properties on `:root` for the roles `canvas`, `surface`, `ink`, `quiet`,
+`line`, `accent`, `accent-soft`, `good`, `good-soft`, `warn`, `warn-soft`, `bad`, `bad-soft`, `font-body`, `font-mono`,
+`font-display` and `radius` (plus the project's own), with the dark values under `@media (prefers-color-scheme: dark)` for
+`:root:not([data-theme="light"])` and under `:root[data-theme="dark"]`. HTML uses `var(--surface)`; the 3D scene takes the same
+values through `tokenColor`, and `watchTheme` re-applies them when the theme changes.
+
+```ts
+import "./tokens.css";
+import { createViewer, tokenColor, watchTheme } from "zenoh-ros-web/viz";
+
+const canvas = document.querySelector("canvas")!;
+const viewer = await createViewer({ canvas, url: "ws://127.0.0.1:7492", background: null });   // the page's CSS shows through
+const plan = viewer.addDisplay("path", { topic: "/plan" });
+watchTheme(() => plan.setOptions({ color: tokenColor("accent") }));   // runs now, then on every theme change
+```
+
+- `tokenColor(name, element?)` returns the colour of `--name` (with or without the dashes) as `0xRRGGBB`, the form of every colour
+  option. Hex, `rgb()`, `hsl()`, names, `var()` chains, `light-dark()` and `color-mix()` all work; use opaque colours, since
+  alpha is dropped. It throws an error naming the token when the property is not set or is not a colour.
+- `watchTheme(listener)` calls the listener now and when `prefers-color-scheme` or the `data-theme`, `class` or `style` attribute
+  of the root element changes; the returned function stops it. The listener must not change those attributes itself.
+- A viewer's `background` is read once, when it is created. To follow the theme, pass `background: null` (a transparent canvas) and
+  give the canvas's parent a CSS `background: var(--canvas)`.
+- The Nav2 panels are plain HTML with `nav2-*` classes (`nav2-panel`, `nav2-tab`, `nav2-button`, `nav2-field`, `nav2-value`, ...),
+  so the tokens style them:
+
+```css
+.nav2-panel { background: var(--surface); color: var(--ink); font: 13px/1.4 var(--font-body); border-radius: var(--radius); }
+.nav2-button, .nav2-field { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); }
+.nav2-button:hover:not(:disabled) { background: var(--accent-soft); }
+.nav2-tab[aria-selected="true"] { border-bottom: 2px solid var(--accent); }
+.nav2-label, .nav2-hint { color: var(--quiet); }
+.nav2-value[data-tone="ok"] { color: var(--good); }
+.nav2-value[data-tone="error"] { color: var(--bad); }
+```
+
+- The context menu of interactive markers follows the tokens when the root defines `--surface` and `--ink`: `surface`, `ink`,
+  `line`, `accent-soft` (hover), `quiet` (heading, disabled entries), `font-body` and `radius`. Without both it keeps its fixed look.
+
+`examples/dashboards/fleet` is the worked example: `src/tokens.css`, `src/theme.ts`, and a theme switch that sets `data-theme`.
 
 ## Nav2 panels and tools
 

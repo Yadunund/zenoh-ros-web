@@ -3,10 +3,9 @@
 
 import { DataTexture, Group, Mesh, NearestFilter, PlaneGeometry, RGBAFormat, ShaderMaterial, UnsignedByteType, Vector3, type Intersection } from "three";
 import type { StandardMessages } from "../../ros/index.js";
-import { QoS, type RosSubscription } from "../../ros/index.js";
+import { QoS, type Node, type RosSubscription } from "../../ros/index.js";
 import { checkLut, type ColormapLut, createColormapTexture, LUT_BYTES, LUT_SIZE, rerunCostmapPalette, rerunMapPalette, updateColormapTexture } from "../colormap.js";
-import type { DisplayContext } from "../display.js";
-import { ObjectDisplay } from "../object-display.js";
+import { SubscribingDisplay } from "../subscribing-display.js";
 import type { PickDetails } from "../pick.js";
 import { MessageStats, type DisplayStats } from "../stats.js";
 
@@ -172,7 +171,7 @@ void main() {
  * rows it touched, through the texture's update ranges. A palette texture turns a cell into a
  * colour, so changing the scheme re-uploads nothing of the grid.
  */
-export class MapDisplay extends ObjectDisplay {
+export class MapDisplay extends SubscribingDisplay {
   private options: MapOptions;
   private readonly root = new Group();
   private readonly geometry = new PlaneGeometry(1, 1).translate(0.5, 0.5, 0);
@@ -180,7 +179,6 @@ export class MapDisplay extends ObjectDisplay {
   private readonly mesh: Mesh;
   private texture: DataTexture | null = null;
   private palette: DataTexture | null = null;
-  private subscriptions: RosSubscription[] = [];
   private readonly counters = new MessageStats();
   private readonly updateCounters = new MessageStats();
   private width = 0;
@@ -230,16 +228,6 @@ export class MapDisplay extends ObjectDisplay {
     this.setPalette(options.scheme ?? "map");
   }
 
-  protected override onAttach(context: DisplayContext): void {
-    if (this.topic) this.subscribe(this.topic, context);
-  }
-
-  override setTopic(topic: string | null): void {
-    this.topic = topic;
-    this.closeSubscriptions();
-    if (topic && this.context) this.subscribe(topic, this.context);
-  }
-
   /** Applies a new `scheme`, `alpha`, `z`, `layer`, `frame` or `updatesTopic`. */
   setOptions(options: Record<string, unknown>): void {
     const o = options as MapOptions;
@@ -249,10 +237,7 @@ export class MapDisplay extends ObjectDisplay {
     if (o.layer !== undefined) this.mesh.renderOrder = mapRenderOrder(o.layer);
     if (o.z !== undefined) this.mesh.position.z = this.originZ + o.z;
     if ("frame" in o) this.setFrame(o.frame ?? null);
-    if ("updatesTopic" in o && this.topic && this.context) {
-      this.closeSubscriptions();
-      this.subscribe(this.topic, this.context);
-    }
+    if ("updatesTopic" in o) this.resubscribe();
     this.context?.requestRender();
   }
 
@@ -265,48 +250,12 @@ export class MapDisplay extends ObjectDisplay {
     }
   }
 
-  private subscribe(topic: string, context: DisplayContext): void {
-    const node = context.node;
-    if (!node) {
-      context.reportError(new Error(`display "map" has topic "${topic}" but the host has no ROS node`), this);
-      return;
-    }
-    const fail = (e: unknown): void => context.reportError(e, this);
-    this.subscriptions.push(
-      node.createSubscription<OccupancyGrid>(
-        topic,
-        "nav_msgs/msg/OccupancyGrid",
-        (m, info) => {
-          this.counters.begin();
-          try {
-            this.feed(m);
-          } catch (e) {
-            fail(e);
-          }
-          this.counters.end(info);
-        },
-        { qos: QoS.transientLocal },
-      ),
-    );
+  protected subscribe(topic: string, node: Node): RosSubscription[] {
+    const grids = node.createSubscription<OccupancyGrid>(topic, "nav_msgs/msg/OccupancyGrid", this.receive(this.counters, (m) => this.feed(m)), { qos: QoS.transientLocal });
     const updates = this.options.updatesTopic === undefined ? `${topic}_updates` : this.options.updatesTopic;
-    if (updates) {
-      if (!node.context.registry.hasMessage(OCCUPANCY_GRID_UPDATE_TYPE)) node.context.registerMessage(OCCUPANCY_GRID_UPDATE_TYPE, OCCUPANCY_GRID_UPDATE_DEFINITION);
-      this.subscriptions.push(
-        node.createSubscription<OccupancyGridUpdate>(updates, OCCUPANCY_GRID_UPDATE_TYPE, (m, info) => {
-          this.updateCounters.begin();
-          try {
-            this.feedUpdate(m);
-          } catch (e) {
-            fail(e);
-          }
-          this.updateCounters.end(info);
-        }),
-      );
-    }
-  }
-
-  private closeSubscriptions(): void {
-    for (const s of this.subscriptions.splice(0)) s.close();
+    if (!updates) return [grids];
+    if (!node.context.registry.hasMessage(OCCUPANCY_GRID_UPDATE_TYPE)) node.context.registerMessage(OCCUPANCY_GRID_UPDATE_TYPE, OCCUPANCY_GRID_UPDATE_DEFINITION);
+    return [grids, node.createSubscription<OccupancyGridUpdate>(updates, OCCUPANCY_GRID_UPDATE_TYPE, this.receive(this.updateCounters, (m) => this.feedUpdate(m)))];
   }
 
   /** Shows a whole grid. */
@@ -422,7 +371,7 @@ export class MapDisplay extends ObjectDisplay {
   }
 
   protected override onDispose(): void {
-    this.closeSubscriptions();
+    super.onDispose();
     this.texture = null;
     this.palette = null;
   }

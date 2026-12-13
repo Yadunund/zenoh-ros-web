@@ -41,6 +41,8 @@ export interface CreateViewerOptions {
   view?: ViewOptions;
   /** Background colour as 0xRRGGBB, or null for a transparent canvas; default 0x202020. */
   background?: number | null;
+  /** Multisample antialiasing of the canvas; default true. False draws jagged edges but works around graphics drivers that lose objects from single frames. Not used with `renderer`. */
+  antialias?: boolean;
   /** Seconds of history of each dynamic transform. */
   tfCacheS?: number;
   /** Worker mode: the Worker to run the viewer in, or a function that makes it. Default: the library's Worker with the built-in displays. */
@@ -157,6 +159,7 @@ async function createWorker(opts: CreateViewerOptions): Promise<CreatedViewer> {
     fixedFrame: opts.fixedFrame ?? "map",
     view: opts.view ?? {},
     background: opts.background === undefined ? 0x202020 : opts.background,
+    antialias: opts.antialias ?? true,
     tfCacheS: opts.tfCacheS ?? null,
     onError: (e) => (opts.onError ?? console.error)(e),
     ...(opts.onToolEvent ? { onToolEvent: opts.onToolEvent } : {}),
@@ -204,6 +207,7 @@ async function createMain(opts: CreateViewerOptions, fallbackReason: string | nu
     ...(opts.onToolEvent ? { onToolEvent: opts.onToolEvent } : {}),
     ...(opts.onFollowChange ? { onFollowChange: opts.onFollowChange } : {}),
     ...(opts.background !== undefined ? { background: opts.background } : {}),
+    ...(opts.antialias !== undefined ? { antialias: opts.antialias } : {}),
     ...(onContextMenu ? { onContextMenu } : {}),
     ...(canvas ? { onCursor: (cursor: string) => (canvas.style.cursor = cursor) } : {}),
     node,

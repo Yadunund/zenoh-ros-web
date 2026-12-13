@@ -22,6 +22,7 @@ import {
   type Ray,
 } from "three";
 import type { BoxTester } from "../../pick.js";
+import { LINE_FRAGMENT, segmentVertex } from "../thick-lines.js";
 import type { MarkerOwner } from "./visuals.js";
 
 /** Floats per segment: start (3), start colour (4), end (3), end colour (4), width (1). */
@@ -37,28 +38,8 @@ in vec4 iColorB;
 in float iWidth;
 out vec4 vColor;
 void main() {
-  vec4 a = modelViewMatrix * vec4(iStart, 1.0);
-  vec4 b = modelViewMatrix * vec4(iEnd, 1.0);
-  float along = position.x;
-  float side = position.y;
-  vec3 d = b.xyz - a.xyz;
-  float len = length(d);
-  vec3 dir = len > 1e-9 ? d / len : vec3(1.0, 0.0, 0.0);
-  vec3 pos = mix(a.xyz, b.xyz, along);
-  vec3 toPoint = projectionMatrix[3][3] == 1.0 ? vec3(0.0, 0.0, -1.0) : normalize(pos);
-  vec3 s = cross(dir, toPoint);
-  float sl = length(s);
-  s = sl > 1e-6 ? s / sl : vec3(0.0, 1.0, 0.0);
-  pos += s * side * iWidth * 0.5 + dir * (along * 2.0 - 1.0) * iWidth * 0.5;
-  gl_Position = projectionMatrix * vec4(pos, 1.0);
+  ${segmentVertex("iWidth")}
   vColor = mix(iColorA, iColorB, along);
-}`;
-
-const FRAGMENT = /* glsl */ `
-in vec4 vColor;
-void main() {
-  if (vColor.a <= 0.0) discard;
-  gl_FragColor = vColor;
 }`;
 
 /** One line marker: its points in its own frame (`LINE_POINT_FLOATS` per point), how they join, its width and where it is placed. */
@@ -91,7 +72,7 @@ class Layer {
   segments = 0;
 
   constructor(translucent: boolean) {
-    this.material = new ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, side: DoubleSide, transparent: translucent, depthWrite: !translucent });
+    this.material = new ShaderMaterial({ vertexShader: VERTEX, fragmentShader: LINE_FRAGMENT, side: DoubleSide, transparent: translucent, depthWrite: !translucent });
     this.geometry.setAttribute("position", new BufferAttribute(new Float32Array([0, -1, 0, 0, 1, 0, 1, -1, 0, 1, 1, 0]), 3));
     this.geometry.setIndex([0, 1, 2, 2, 1, 3]);
     this.geometry.instanceCount = 0;

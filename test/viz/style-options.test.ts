@@ -4,9 +4,13 @@
 // The colour and opacity options of the displays that draw coloured geometry: each is accepted at
 // construction and changed through setOptions without a new message.
 
-import { InstancedMesh, LineBasicMaterial, type InterleavedBufferAttribute, type LineSegments, type Material, type Mesh, type Object3D, type ShaderMaterial } from "three";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { Color, InstancedMesh, LineBasicMaterial, type InterleavedBufferAttribute, type LineSegments, type Material, type Mesh, type Object3D, type ShaderMaterial } from "three";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { CameraDisplay, DisplayHost, MarkerDisplay, TfDisplay, type Display, type TopicDisplay } from "../../src/viz/index.js";
+import { ThickLines } from "../../src/viz/builtin/thick-lines.js";
+import { RingMarkers, ScreenRect } from "../../src/viz/overlay.js";
 import { stubGlyphCanvas } from "./fake-canvas.js";
 import { decode } from "./fixture-decode.js";
 
@@ -151,6 +155,62 @@ describe("alpha", () => {
     d.setOptions({ alpha: 1, color: 0xff0000 });
     expect(line.opacity).toBe(1);
     expect(line.color.getHex()).toBe(0xff0000);
+  });
+});
+
+describe("colour reaches the canvas as given", () => {
+  const COLOR = 0x3f8cff;
+  const srgb = [0x3f, 0x8c, 0xff].map((v) => v / 255);
+
+  /** The colours the shader materials under `root` write to the canvas, in sRGB. */
+  function canvasColours(root: Object3D): number[][] {
+    const out: number[][] = [];
+    for (const m of materials(root) as ShaderMaterial[]) {
+      const value = m.uniforms?.["uColor"]?.value as Color | number[] | undefined;
+      if (!value) continue;
+      const raw = Array.isArray(value) ? value.slice(0, 3) : [value.r, value.g, value.b];
+      const encodes = m.fragmentShader.includes("#include <colorspace_fragment>");
+      out.push(encodes ? new Color().setRGB(raw[0] as number, raw[1] as number, raw[2] as number).convertLinearToSRGB().toArray() : raw);
+    }
+    return out;
+  }
+
+  const expectColour = (colours: number[][], what: string): void => {
+    expect(colours.length, what).toBeGreaterThan(0);
+    for (const c of colours) c.forEach((v, i) => expect(v, what).toBeCloseTo(srgb[i] as number, 2));
+  };
+
+  test.each([
+    ["path", "path", {}],
+    ["polygon", "polygon_stamped", {}],
+    ["laser-scan", "laser_scan", { colorMode: "flat" }],
+    ["point-cloud", "point_cloud2", { colorMode: "flat" }],
+  ] as const)("%s, at construction and through setOptions", (type, fixture, options) => {
+    const h = host();
+    const made = topic(h, type, { ...options, color: COLOR });
+    made.feed(decode<never>(fixture).message);
+    expectColour(canvasColours(objectOf(made)), "construction");
+    const changed = topic(h, type, { ...options, color: 0xffffff });
+    changed.feed(decode<never>(fixture).message);
+    changed.setOptions({ color: COLOR });
+    expectColour(canvasColours(objectOf(changed)), "setOptions");
+    h.dispose();
+  });
+
+  test("the rings, rectangle and lines the tools draw", () => {
+    expectColour(canvasColours(new RingMarkers({ color: COLOR, sizePx: 10, capacity: 1 }).object), "ring");
+    expectColour(canvasColours(new ScreenRect(COLOR).object), "rectangle");
+    expectColour(canvasColours(new ThickLines({ color: COLOR }).object), "line");
+  });
+
+  test("no shader takes a linear colour without encoding its output", () => {
+    const root = path.join(import.meta.dirname, "../../src/viz");
+    for (const file of readdirSync(root, { recursive: true, encoding: "utf8" })) {
+      if (!file.endsWith(".ts") || file === "gpu.ts") continue;
+      const source = readFileSync(path.join(root, file), "utf8");
+      if (!source.includes("gl_FragColor") || source.includes("#include <colorspace_fragment>")) continue;
+      expect(source, `${file}: use canvasColor`).not.toMatch(/new Color\(|\.setHex\(/);
+    }
   });
 });
 

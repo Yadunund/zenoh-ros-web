@@ -161,11 +161,6 @@ export class ControlDragger {
     readonly spec: ControlSpec,
   ) {}
 
-  /** Whether a drag is in progress. */
-  get dragging(): boolean {
-    return this.pose !== null;
-  }
-
   /** The orientation of the control's frame in the reference frame for a marker of orientation `markerOrientation`. `view` is needed for VIEW_FACING. */
   frameOrientation(markerOrientation: Quaternion, view: Pick<DragView, "direction" | "up"> | null, out = new Quaternion()): Quaternion {
     switch (this.spec.orientationMode) {

@@ -1,0 +1,11 @@
+# ROS type hashes are public; gitleaks takes the one of diagnostic_msgs/msg/KeyValue for a key.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''(^|/)test/fixtures/cdr/type-hashes\.json$''']
+regexes = ['''^RIHS01_[0-9a-f]{64}$''']

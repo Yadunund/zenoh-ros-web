@@ -97,8 +97,4 @@ export class TextCache {
     for (const t of this.entries.values()) t?.texture.dispose();
     this.entries.clear();
   }
-
-  get size(): number {
-    return this.entries.size;
-  }
 }

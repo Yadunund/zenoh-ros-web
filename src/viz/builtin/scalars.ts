@@ -8,8 +8,7 @@
 
 import { CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace } from "three";
 import { QoS, type Node, type RosSubscription } from "../../ros/index.js";
-import type { DisplayContext } from "../display.js";
-import { ObjectDisplay } from "../object-display.js";
+import { SubscribingDisplay } from "../subscribing-display.js";
 import { MessageStats, type DisplayStats } from "../stats.js";
 import { defaultScheduler, type FrameScheduler } from "../viewer.js";
 import { makeCanvas, type Context2D } from "./text.js";
@@ -71,12 +70,11 @@ const TEXT_WIDTH = 384;
 const TEXT_HEIGHT = 96;
 
 /** A scalar as a text sprite at the frame of its message. One canvas and texture are redrawn for every message. */
-export class ScalarDisplay extends ObjectDisplay {
+export class ScalarDisplay extends SubscribingDisplay {
   private options: ScalarDisplayOptions;
   private readonly sprite: Sprite;
   private readonly texture: CanvasTexture | null;
   private readonly drawing: { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Context2D } | null;
-  private subscription: RosSubscription | null = null;
   private readonly counters = new MessageStats();
   private text = "";
   /** The text on screen, for tests and diagnostics. */
@@ -108,17 +106,6 @@ export class ScalarDisplay extends ObjectDisplay {
     this.sprite.center.set(0.5, 0);
   }
 
-  protected override onAttach(context: DisplayContext): void {
-    if (this.topic) this.subscribe(this.topic, context);
-  }
-
-  override setTopic(topic: string | null): void {
-    this.topic = topic;
-    this.subscription?.close();
-    this.subscription = null;
-    if (topic && this.context) this.subscribe(topic, this.context);
-  }
-
   /** Applies new `size`, `color`, `precision`, `offset` and `frame`. */
   setOptions(options: Record<string, unknown>): void {
     this.options = { ...this.options, ...(options as ScalarDisplayOptions) };
@@ -128,26 +115,8 @@ export class ScalarDisplay extends ObjectDisplay {
     this.context?.requestRender();
   }
 
-  private subscribe(topic: string, context: DisplayContext): void {
-    const node = context.node;
-    if (!node) {
-      context.reportError(new Error(`display "${this.type}" has topic "${topic}" but the host has no ROS node`), this);
-      return;
-    }
-    this.subscription = node.createSubscription<Stamped>(
-      topic,
-      SCALARS[this.kind].messageType,
-      (m, info) => {
-        this.counters.begin();
-        try {
-          this.feed(m);
-        } catch (e) {
-          context.reportError(e, this);
-        }
-        this.counters.end(info);
-      },
-      { qos: QoS.sensorData },
-    );
+  protected subscribe(topic: string, node: Node): RosSubscription[] {
+    return [node.createSubscription<Stamped>(topic, SCALARS[this.kind].messageType, this.receive(this.counters, (m) => this.feed(m)), { qos: QoS.sensorData })];
   }
 
   /** Shows a message as if it had arrived on the topic. */
@@ -180,8 +149,7 @@ export class ScalarDisplay extends ObjectDisplay {
   }
 
   protected override onDispose(): void {
-    this.subscription?.close();
-    this.subscription = null;
+    super.onDispose();
     this.texture?.dispose();
     this.sprite.material.dispose();
   }

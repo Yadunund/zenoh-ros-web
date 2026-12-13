@@ -45,19 +45,37 @@ export interface ContextMenuHandle {
   close(): void;
 }
 
-const STYLE =
-  "position:fixed;z-index:2147483647;min-width:160px;max-width:320px;padding:4px 0;margin:0;list-style:none;" +
-  "background:#2b2b2b;color:#e8e8e8;border:1px solid #555;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.5);" +
-  "font:13px/1.4 system-ui,sans-serif;user-select:none;";
 const ITEM = "padding:4px 24px 4px 12px;cursor:default;white-space:nowrap;position:relative;";
+
+/** The colours, font and corner radius of a menu: the page's design tokens when it defines `--surface` and `--ink`, else fixed values. */
+function look(doc: Document): { list: string; heading: string; disabled: string; hover: string } {
+  const root = doc.documentElement;
+  const style = doc.defaultView?.getComputedStyle(root);
+  const has = (name: string): boolean => (style?.getPropertyValue(name).trim() ?? "") !== "";
+  const themed = has("--surface") && has("--ink");
+  const t = (token: string, fallback: string): string => (themed ? `var(--${token},${fallback})` : fallback);
+  const box = "position:fixed;z-index:2147483647;min-width:160px;max-width:320px;padding:4px 0;margin:0;list-style:none;box-shadow:0 4px 16px rgba(0,0,0,.5);user-select:none;";
+  return {
+    list:
+      box +
+      (themed ? "background:var(--surface);color:var(--ink);" : "background:#2b2b2b;color:#e8e8e8;") +
+      `border:1px solid ${t("line", "#555")};border-radius:${t("radius", "4px")};font:13px/1.4 ${t("font-body", "system-ui,sans-serif")};`,
+    heading: `color:${t("quiet", "#9a9a9a")};font-size:12px;border-bottom:1px solid ${t("line", "#444")};margin-bottom:2px;`,
+    disabled: `color:${t("quiet", "#777")};`,
+    hover: t("accent-soft", "#3d5a80"),
+  };
+}
 
 /**
  * Shows `request` as a DOM menu over `canvas` at the request's position: entries with submenus open on hover or click, a chosen
  * entry or a press outside the menu (or Escape) closes it. `select` is called exactly once, with the entry's id or null.
- * Works with touch: a tap opens a submenu and a tap on an entry chooses it.
+ * Works with touch: a tap opens a submenu and a tap on an entry chooses it. When the root element defines the custom properties
+ * `--surface` and `--ink`, the menu takes its colours from them and from `--line`, `--accent-soft` (hover) and `--quiet` (heading,
+ * disabled entries), its font from `--font-body` and its corner radius from `--radius`; otherwise it uses fixed colours.
  */
 export function showContextMenu(canvas: HTMLElement, request: ContextMenuRequest, select: (entryId: number | null) => void): ContextMenuHandle {
   const doc = canvas.ownerDocument;
+  const css = look(doc);
   const rect = canvas.getBoundingClientRect();
   const open: HTMLElement[] = [];
   let done = false;
@@ -86,11 +104,11 @@ export function showContextMenu(canvas: HTMLElement, request: ContextMenuRequest
     const list = doc.createElement("ul");
     list.setAttribute("role", "menu");
     list.dataset["zrwMenu"] = String(depth);
-    list.style.cssText = STYLE;
+    list.style.cssText = css.list;
     if (heading) {
       const h = doc.createElement("li");
       h.textContent = heading;
-      h.style.cssText = ITEM + "color:#9a9a9a;font-size:12px;border-bottom:1px solid #444;margin-bottom:2px;";
+      h.style.cssText = ITEM + css.heading;
       list.appendChild(h);
     }
     for (const item of items) {
@@ -99,7 +117,7 @@ export function showContextMenu(canvas: HTMLElement, request: ContextMenuRequest
       li.dataset["zrwEntry"] = String(item.id);
       const mark = item.checked === null ? "" : item.checked ? "☑ " : "☐ ";
       li.textContent = mark + item.title;
-      li.style.cssText = ITEM + (item.enabled ? "" : "color:#777;");
+      li.style.cssText = ITEM + (item.enabled ? "" : css.disabled);
       if (item.children.length > 0) {
         const arrow = doc.createElement("span");
         arrow.textContent = "▸";
@@ -116,7 +134,7 @@ export function showContextMenu(canvas: HTMLElement, request: ContextMenuRequest
         place(sub, r.right, r.top - 4);
       };
       li.addEventListener("pointerenter", () => {
-        li.style.background = item.enabled ? "#3d5a80" : "";
+        li.style.background = item.enabled ? css.hover : "";
         openSub();
       });
       li.addEventListener("pointerleave", () => {

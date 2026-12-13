@@ -98,6 +98,7 @@ describe("main thread side of Worker mode", () => {
       fixedFrame: "map",
       view: { controls: "rviz", follow: { frame: "base_link" } },
       background: null,
+      antialias: false,
       tfCacheS: null,
       onError: () => {},
       onFollowChange: (f) => follows.push(f),
@@ -142,7 +143,7 @@ describe("Worker side of Worker mode", () => {
     const scope: WorkerScope = { postMessage: (m) => posted.push(m), onmessage: null };
     serveViewer(undefined, scope);
     scope.onmessage?.({
-      data: { type: "init", canvas: CANVAS, width: 800, height: 600, pixelRatio: 1, url: null, nodeName: "n", domainId: 0, fixedFrame: "map", view: { controls: "rerun", follow: { frame: "base_link" }, yaw: 0, pitch: 0.2 }, background: null, tfCacheS: null },
+      data: { type: "init", canvas: CANVAS, width: 800, height: 600, pixelRatio: 1, url: null, nodeName: "n", domainId: 0, fixedFrame: "map", view: { controls: "rerun", follow: { frame: "base_link" }, yaw: 0, pitch: 0.2 }, background: null, antialias: true, tfCacheS: null },
     });
     await vi.waitFor(() => expect(posted.some((m) => m.type === "ready")).toBe(true));
     const view = (): Extract<FromWorker, { type: "view" }>["view"] | undefined => [...posted].reverse().find((m): m is Extract<FromWorker, { type: "view" }> => m.type === "view")?.view;
@@ -183,7 +184,7 @@ describe("select and measure through the Worker protocol", () => {
     const scope: WorkerScope = { postMessage: (m) => posted.push(structuredClone(m)), onmessage: null };
     serveViewer((registry) => registry.registerDisplay("cube", () => new CubeDisplay()), scope);
     scope.onmessage?.({
-      data: { type: "init", canvas: CANVAS, width: 200, height: 100, pixelRatio: 1, url: null, nodeName: "n", domainId: 0, fixedFrame: "map", view: { mode: "topdown", scale: 50, yaw: Math.PI / 2, target: { x: 0, y: 0, z: 0 } }, background: null, tfCacheS: null },
+      data: { type: "init", canvas: CANVAS, width: 200, height: 100, pixelRatio: 1, url: null, nodeName: "n", domainId: 0, fixedFrame: "map", view: { mode: "topdown", scale: 50, yaw: Math.PI / 2, target: { x: 0, y: 0, z: 0 } }, background: null, antialias: true, tfCacheS: null },
     });
     await vi.waitFor(() => expect(posted.some((m) => m.type === "ready")).toBe(true));
     const send = (m: ToWorker): void => scope.onmessage?.({ data: m });
@@ -221,7 +222,7 @@ describe("select and measure through the Worker protocol", () => {
     const canvas = new FakeCanvas();
     const worker = new FakeWorker();
     const received: ToolEvent[] = [];
-    const viewer = new WorkerViewer({ canvas: canvas as unknown as HTMLCanvasElement, worker: worker as unknown as Worker, url: null, nodeName: "n", domainId: 0, fixedFrame: "map", view: {}, background: null, tfCacheS: null, onError: () => {}, onToolEvent: (e) => received.push(e) });
+    const viewer = new WorkerViewer({ canvas: canvas as unknown as HTMLCanvasElement, worker: worker as unknown as Worker, url: null, nodeName: "n", domainId: 0, fixedFrame: "map", view: {}, background: null, antialias: true, tfCacheS: null, onError: () => {}, onToolEvent: (e) => received.push(e) });
     viewer.setTool({ type: "select", maxHits: 5 });
     expect(worker.sent.at(-1)).toEqual({ type: "setTool", tool: { type: "select", maxHits: 5 } });
     const event: ToolEvent = { tool: "measure", frameId: "map", start: { x: 0, y: 0, z: 0 }, end: { x: 3, y: 4, z: 0 }, distance: 5 };

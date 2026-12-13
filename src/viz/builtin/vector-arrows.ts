@@ -21,7 +21,6 @@ export class VectorArrows {
   private readonly shaft: InstancedShape;
   private readonly head: InstancedShape;
   private readonly material = createShadedMaterial();
-  private count = 0;
 
   constructor() {
     const replace = (previous: InstancedMesh | null, next: InstancedMesh): void => {
@@ -35,11 +34,6 @@ export class VectorArrows {
   /** Sets the opacity of every arrow, 0 to 1. */
   setAlpha(alpha: number): void {
     setShadedStyle(this.material, { alpha });
-  }
-
-  /** The number of arrows drawn. */
-  get length(): number {
-    return this.count;
   }
 
   ensure(n: number): void {
@@ -77,7 +71,6 @@ export class VectorArrows {
   }
 
   commit(n: number): void {
-    this.count = n;
     this.shaft.commit(n);
     this.head.commit(n);
   }

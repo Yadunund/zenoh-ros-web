@@ -23,6 +23,7 @@ export interface InitMessage {
   fixedFrame: string;
   view: ViewOptions;
   background: number | null;
+  antialias: boolean;
   tfCacheS: number | null;
 }
 

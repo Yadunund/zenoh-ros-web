@@ -28,6 +28,19 @@ const errors: unknown[] = [];
 const rootOf = (d: RobotModelDisplay): Object3D => (d as unknown as { object: Object3D }).object;
 const host = (): DisplayHost => new DisplayHost({ fixedFrame: "map", onError: (e) => errors.push(e) });
 
+describe("joint states without a node", () => {
+  test("a caller that feeds the joints gets no error; a named topic nobody can serve is reported", () => {
+    const reported: string[] = [];
+    const h = new DisplayHost({ fixedFrame: "map", onError: (e) => reported.push((e as Error).message) });
+    h.add(new RobotModelDisplay({ mode: "joint-states", topic: null }));
+    expect(reported).toEqual([]);
+    h.add(new RobotModelDisplay({ mode: "joint-states", topic: null, jointStatesTopic: "/arm/joint_states" }));
+    expect(reported).toHaveLength(1);
+    expect(reported[0]).toContain("/arm/joint_states");
+    h.dispose();
+  });
+});
+
 describe("XML", () => {
   test("elements, attributes, text, entities, CDATA, comments and self-closing tags", () => {
     const doc = parseXml(`<?xml version="1.0"?><!-- c --><a x="1" y='two &amp; three'><b/>text &lt;<![CDATA[<raw>]]><c><d/></c></a>`);

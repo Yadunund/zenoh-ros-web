@@ -7,9 +7,9 @@
 // K) places the image; lens distortion is not applied.
 
 import { BufferAttribute, BufferGeometry, Group, LineBasicMaterial, LineSegments, Mesh, PlaneGeometry } from "three";
-import { QoS, type RosSubscription, type StandardMessages } from "../../../ros/index.js";
+import { QoS, type Node, type RosSubscription, type StandardMessages } from "../../../ros/index.js";
 import type { DisplayContext } from "../../display.js";
-import { ObjectDisplay } from "../../object-display.js";
+import { SubscribingDisplay } from "../../subscribing-display.js";
 import { MessageStats, now, type DisplayStats } from "../../stats.js";
 import type { MessageInfo } from "../../../ros/index.js";
 import { CompressedDecoder, showDecoded, type CompressedImageMessage } from "./compressed.js";
@@ -46,7 +46,7 @@ export function infoTopicOf(imageTopic: string): string {
   return parts.join("/");
 }
 
-export class CameraDisplay extends ObjectDisplay {
+export class CameraDisplay extends SubscribingDisplay {
   private options: CameraOptions;
   private readonly root = new Group();
   private readonly surface: ImageSurface;
@@ -54,7 +54,6 @@ export class CameraDisplay extends ObjectDisplay {
   private readonly lines: LineSegments;
   private readonly corners = new Float32Array(8 * 2 * 3);
   private info: { width: number; height: number; fx: number; fy: number; cx: number; cy: number } | null = null;
-  private subscriptions: RosSubscription[] = [];
   private decoder: CompressedDecoder<{ info: MessageInfo | null; started: number }> | null = null;
   private readonly imageCounters = new MessageStats();
   private readonly infoCounters = new MessageStats();
@@ -78,11 +77,6 @@ export class CameraDisplay extends ObjectDisplay {
     this.root.add(this.mesh, this.lines);
     this.surface.onResize = () => this.layout();
     this.setObject(this.root);
-  }
-
-  /** The surface that draws the image. */
-  get imageSurface(): ImageSurface {
-    return this.surface;
   }
 
   private layout(): void {
@@ -142,13 +136,7 @@ export class CameraDisplay extends ObjectDisplay {
         (e) => context.reportError(e, this),
       );
     }
-    if (this.topic) this.subscribe(this.topic, context);
-  }
-
-  override setTopic(topic: string | null): void {
-    this.topic = topic;
-    this.closeSubscriptions();
-    if (topic && this.context) this.subscribe(topic, this.context);
+    super.onAttach(context);
   }
 
   /** Applies new options. */
@@ -163,41 +151,20 @@ export class CameraDisplay extends ObjectDisplay {
       line.transparent = o.alpha < 1;
     }
     if ("frame" in o) this.setFrame(o.frame ?? null);
-    if (o.infoTopic !== undefined && this.topic && this.context) {
-      this.closeSubscriptions();
-      this.subscribe(this.topic, this.context);
-    }
+    if (o.infoTopic !== undefined) this.resubscribe();
     this.layout();
     this.context?.requestRender();
   }
 
-  private closeSubscriptions(): void {
-    for (const s of this.subscriptions.splice(0)) s.close();
-  }
-
-  private subscribe(topic: string, context: DisplayContext): void {
-    const node = context.node;
-    if (!node) {
-      context.reportError(new Error(`display "camera" has topic "${topic}" but the host has no ROS node`), this);
-      return;
-    }
-    const guard = (counters: MessageStats, fn: () => void, info: Parameters<MessageStats["end"]>[0]): void => {
-      counters.begin();
-      try {
-        fn();
-      } catch (e) {
-        context.reportError(e, this);
-      }
-      counters.end(info);
-    };
+  protected subscribe(topic: string, node: Node): RosSubscription[] {
     const qos = { qos: QoS.sensorData };
-    this.subscriptions.push(
+    const infoTopic = this.options.infoTopic === undefined ? infoTopicOf(topic) : this.options.infoTopic;
+    return [
       this.options.compressed
         ? node.createSubscription<CompressedImageMessage>(topic, "sensor_msgs/msg/CompressedImage", (m, info) => this.decoder?.push(m, { info, started: now() }), qos)
-        : node.createSubscription<ImageMessage>(topic, "sensor_msgs/msg/Image", (m, info) => guard(this.imageCounters, () => this.feed(m), info), qos),
-    );
-    const infoTopic = this.options.infoTopic === undefined ? infoTopicOf(topic) : this.options.infoTopic;
-    if (infoTopic) this.subscriptions.push(node.createSubscription<CameraInfo>(infoTopic, "sensor_msgs/msg/CameraInfo", (m, info) => guard(this.infoCounters, () => this.feedInfo(m), info), qos));
+        : node.createSubscription<ImageMessage>(topic, "sensor_msgs/msg/Image", this.receive(this.imageCounters, (m) => this.feed(m)), qos),
+      ...(infoTopic ? [node.createSubscription<CameraInfo>(infoTopic, "sensor_msgs/msg/CameraInfo", this.receive(this.infoCounters, (m) => this.feedInfo(m)), qos)] : []),
+    ];
   }
 
   /** Shows an image as if it had arrived on the topic. */
@@ -236,7 +203,7 @@ export class CameraDisplay extends ObjectDisplay {
   }
 
   protected override onDispose(): void {
-    this.closeSubscriptions();
+    super.onDispose();
     this.decoder?.dispose();
     this.mesh.geometry.dispose();
     this.lines.geometry.dispose();

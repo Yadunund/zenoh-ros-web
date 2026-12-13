@@ -120,13 +120,6 @@ export class Reader {
     }
     return this.take(n);
   }
-
-  /** A sub-reader over the next n bytes. */
-  sub(n: number): Reader {
-    const r = new Reader(this.bytes, this.pos, this.pos + n);
-    this.skip(n);
-    return r;
-  }
 }
 
 export class Writer {
@@ -136,10 +129,6 @@ export class Writer {
 
   constructor(capacity = 64) {
     this.buf = new Uint8Array(capacity);
-  }
-
-  get length(): number {
-    return this.len;
   }
 
   private reserve(n: number): void {

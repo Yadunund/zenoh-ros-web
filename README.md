@@ -15,6 +15,23 @@
   <img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/hero.webp" width="100%" alt="A robot arm plugging a cable into a server card, with its three wrist cameras, beside a mobile robot crossing a warehouse with its map, costmaps, plan, scan, RGB-D cloud, camera and depth">
 </p>
 
+<p align="center">
+  <a href="examples/dashboards/README.md#fleet"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/gallery/fleet.webp" width="100%" alt="Fleet dashboard: a tilted warehouse map with eight robots, the one that is lost in red, its laser scan and plan in blue, and nine minutes of every robot's states below"></a>
+  <br><b>Fleet.</b> Which robot needs a person, who waits behind it, and the button that fixes it
+</p>
+
+<p align="center">
+  <a href="examples/dashboards/README.md#workcell"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/gallery/workcell.webp" width="100%" alt="Workcell dashboard: a Panda arm with its live ghost, insertion force, joint torques and a tape of past cycles"></a>
+  <br><b>Workcell.</b> Scrub back through time to see why a cycle failed
+</p>
+
+<p align="center">
+  <a href="examples/dashboards/README.md#stringline"><img src="https://github.com/Yadunund/zenoh-ros-web/raw/media/readme/gallery/stringline.webp" width="100%" alt="Stringline dashboard: sensor frames drawn as strings from the camera to the wheels, with the age of the data at each node"></a>
+  <br><b>Stringline.</b> How old the wheels' data is, and which node made it old
+</p>
+
+<p align="center">Three <a href="examples/dashboards/README.md">example dashboards</a> with simulated robots: <code>pixi run -e viz examples/dashboards/run.sh fleet</code></p>
+
 - 🔌 **No bridge.** The page speaks Zenoh to the stock `rmw_zenohd` over WebSocket: topics, services, actions and
   the graph, in the same CDR bytes ROS nodes exchange.
 - 🧭 **RViz displays as blocks.** 30 of RViz 2's 32 default displays, including interactive markers,
@@ -58,12 +75,21 @@ Pick the blocks you need; each works alone, in plain TypeScript or any UI framew
 | TF buffer, no three.js | `zenoh-ros-web/viz/tf` | frame math in any UI |
 | Your own messages, displays, panels and tools | runtime `.msg` definitions, registries | extending without forking |
 
+Style the page and the 3D scene from one `tokens.css` (CSS custom properties, light and dark): `var(--surface)` in HTML,
+`tokenColor("accent")` in display options, `watchTheme` to re-apply them when the theme changes ([usage](docs/usage.md#theme-from-design-tokens)).
+
+```ts
+const plan = viewer.addDisplay("path", { topic: "/plan" });
+watchTheme(() => plan.setOptions({ color: tokenColor("accent") }));
+```
+
 Start from [`apps/viz`](apps/viz/README.md) (a full visualizer, one JSON file per robot) or
-[`examples/react`](examples/react/README.md) (a dashboard). Or ask a coding agent: *"Build a React dashboard for my robot:
+[`examples/dashboards`](examples/dashboards/README.md) (three operator pages with simulated robots) or
+[`examples/react`](examples/react/README.md) (the viewer in React). Or ask a coding agent: *"Build a React dashboard for my robot:
 battery from `/battery_state`, the camera on `/camera/image_raw/compressed`, a top-down map with the plan, and buttons that
 call `/dock` and `/undock`."*
 
-## Gallery
+## Scenes
 
 <table>
   <tr>
@@ -113,8 +139,8 @@ call `/dock` and `/undock`."*
 
 | Category | RViz display | Message | zenoh-ros-web | Display |
 |---|---|---|---|---|
-| Points and clouds | DepthCloud | `sensor_msgs/Image (depth) + CameraInfo` | ❌ not yet | |
-| Points and clouds | PointCloud | `sensor_msgs/PointCloud` | ❌ not yet | |
+| Points and clouds | DepthCloud | `sensor_msgs/Image (depth) + CameraInfo` | ❌ not drawn | |
+| Points and clouds | PointCloud | `sensor_msgs/PointCloud` | ❌ not drawn | |
 | Points and clouds | PointCloud2 | `sensor_msgs/PointCloud2` | ✅ drawn | `point-cloud` |
 | Images and camera | Camera | `sensor_msgs/Image + CameraInfo` | ✅ drawn | `camera` |
 | Images and camera | CameraInfo | `sensor_msgs/CameraInfo` | ✅ drawn | `camera` |
@@ -192,10 +218,8 @@ pixi run -e viz viz-app      # http://127.0.0.1:8080/?config=nav2
 
 ## Roadmap
 
-- [ ] DepthCloud and `sensor_msgs/PointCloud`
 - [ ] Service and action servers in the browser (clients exist)
 - [ ] Video codecs (H.264 image streams)
-- [ ] Transports: a Foxglove WebSocket adapter, a zenoh-ts backend, WebTransport
 - [ ] Large latched messages over a slow browser link (needs an upstream rmw_zenoh or zenoh-c option)
 
 Details: [ROADMAP.md](ROADMAP.md).

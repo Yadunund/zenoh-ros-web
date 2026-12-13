@@ -76,6 +76,12 @@ export class MemoryTransport implements Transport {
     return () => this.listeners.delete(listener);
   }
 
+  /** Enters a state and tells the listeners, as a link that drops or returns does. */
+  setState(state: ConnectionState): void {
+    this.state = state;
+    for (const l of [...this.listeners]) l({ state });
+  }
+
   private track<D extends { undeclare(): void }>(d: D): D {
     this.mine.push(d);
     return d;

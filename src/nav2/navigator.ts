@@ -232,7 +232,7 @@ export class Nav2Navigator {
 
   /** Creates the clients, subscriptions and the marker publisher on `node`. */
   constructor(
-    private readonly node: Node,
+    node: Node,
     private readonly options: Nav2NavigatorOptions = {},
   ) {
     registerNav2Definitions(node);

@@ -19,17 +19,20 @@
 //     attachment, so a sample seen live and in a reply is delivered once and replies are delivered
 //     in publication order before newer live samples.
 //
-// History queries of one transport run one at a time. A reply is a large sample that the router may
-// discard when its link cannot take the whole of it within a short deadline (zenoh's
-// `max_wait_before_drop_fragments`), and a receiver that is busy with one reply (decoding it, handing
-// it to a display) takes the next one too slowly. A reply that is cut off is asked for again.
+// History queries of one transport run one at a time. The caches' replies are droppable: a router discards
+// the ones its link cannot take within a short deadline (zenoh's `max_wait_before_drop_fragments`), in
+// part or whole, and a receiver that is busy (decoding a reply, loading meshes) takes them too slowly. A
+// query can therefore end normally with samples missing. What arrived is compared with what the caches
+// must hold: sequence numbers start at 1 and have no holes, and a publisher's token states its depth. A
+// query that brought less is repeated, and a loss that remains is reported through `onError`. A hole in
+// the live samples is filled from the caches in the same way.
 //
 // Not implemented: the subscriber's own liveliness token (`<key>/@adv/sub/...`, which no rmw_zenoh
-// publisher reads), and recovery of samples missed on a live link (heartbeat queries use the zenoh
-// sequence numbers of the samples' source info, which `Transport` does not carry). Publisher-side
-// heartbeats are not sent for the same reason.
+// publisher reads), and heartbeats, which announce a publisher's newest sample (they use the zenoh
+// sequence numbers of the samples' source info, which `Transport` does not carry): a lost live sample is
+// noticed when the next one arrives.
 
-import { keyExprIntersects, type Declaration, type QueryReply, type Subscription, type Transport } from "../zenoh/index.js";
+import { keyExprIntersects, type Declaration, type Subscription, type Transport } from "../zenoh/index.js";
 import { gidHex, parseAttachment } from "./attachment.js";
 
 /** A sample as the history machinery sees it. */
@@ -41,9 +44,15 @@ export interface HistorySample {
 
 const ADV = "@adv";
 
-/** Attempts at one history query: the first and the repeats after a reply that was cut off. */
+/** Attempts in a row that may bring nothing new before a loss is reported. */
 const HISTORY_ATTEMPTS = 3;
+/** Attempts at one history query, whatever they bring. */
+const MAX_ATTEMPTS = 12;
+/** Times a cache that may hold more than it answered is asked for its newest sample. */
+const CONFIRMATIONS = 2;
 const RETRY_DELAY_MS = 250;
+/** Silence after which the rest of the replies to a history query counts as lost. */
+const REPLY_SILENCE_MS = 1000;
 
 /** The history queries of each transport, each waiting for the one before it. */
 const historyQueue = new WeakMap<Transport, Promise<unknown>>();
@@ -59,6 +68,18 @@ function inHistoryQueue<T>(transport: Transport, task: () => Promise<T>): Promis
     ),
   );
   return run;
+}
+
+/** Runs `task` after a delay, once the link is up; also when the transport closes, so that the caller can end. */
+function whenOpen(transport: Transport, delayMs: number, task: () => void): void {
+  setTimeout(() => {
+    if (transport.state === "open" || transport.state === "closed") return task();
+    const off = transport.onState((e) => {
+      if (e.state !== "open" && e.state !== "closed") return;
+      off();
+      task();
+    });
+  }, delayMs);
 }
 
 /**
@@ -128,11 +149,21 @@ export class PublicationCache {
   }
 }
 
+/** A transient-local publisher of the topic, as its liveliness token describes it. */
+export interface HistoryPublisher {
+  /** The publisher's GID as hex. */
+  gid: string;
+  /** The number of samples its cache keeps. */
+  depth: number;
+}
+
 export interface HistoryOptions {
   /** Number of historical samples asked of each publisher (the subscription's depth). */
   depth: number;
   /** How long a history query may take, in milliseconds. */
   queryTimeoutMs?: number;
+  /** The transient-local publishers alive now. Without it only holes between the samples received reveal a loss. */
+  publishers?: () => Promise<HistoryPublisher[]>;
   onError?: (e: Error) => void;
 }
 
@@ -155,6 +186,9 @@ export function subscribeWithHistory(
   const onError = opts.onError ?? (() => undefined);
   const pending = new Map<string, Map<bigint, HistorySample>>();
   const last = new Map<string, bigint>();
+  /** Publishers without a cache: volatile ones, whose lost samples cannot be had again. */
+  const uncached = new Set<string>();
+  const everyCache = `${historyKey}/${ADV}/**`;
   let inFlight = 0;
   let closed = false;
 
@@ -174,64 +208,106 @@ export function subscribeWithHistory(
   };
 
   // While a history query is in flight every sample is held, so replies and live samples merge in order.
-  const accept = (s: HistorySample): void => {
-    if (closed) return;
+  // Returns whether the sample is held and was not before.
+  const accept = (s: HistorySample): boolean => {
+    if (closed) return false;
     const att = parseAttachment(s.attachment);
     if (!att) {
       deliver(s);
-      return;
+      return false;
     }
     const gid = gidHex(att.gid);
     if (inFlight === 0) {
-      deliverOnce(s, gid, att.sequence);
-      return;
+      // Samples before this one were lost; the caches keep those that are within the depth.
+      const hole = att.sequence > (last.get(gid) ?? 0n) + 1n && opts.depth > 1 && !uncached.has(gid);
+      if (!hole) {
+        deliverOnce(s, gid, att.sequence);
+        return false;
+      }
+      query(everyCache);
     }
     let m = pending.get(gid);
+    if (m?.has(att.sequence) || att.sequence <= (last.get(gid) ?? 0n)) return false;
     if (!m) pending.set(gid, (m = new Map()));
-    if (!m.has(att.sequence)) m.set(att.sequence, s);
+    m.set(att.sequence, s);
+    return true;
   };
 
-  const query = (keyexpr: string, done?: (delivered: number) => void): void => {
-    inFlight++;
-    const finish = (): void => {
-      if (--inFlight === 0 && !closed) flush();
-    };
-    const attempt = (n: number): void => {
-      if (closed) {
-        finish();
+  /**
+   * Compares the samples held with what the caches must have answered. `lost`: samples are missing.
+   * `unsure`: a cache gave nothing, or less than its depth, which is all it holds unless its newest
+   * samples were dropped. `publishers` is null when they are not known.
+   */
+  const judge = (publishers: readonly HistoryPublisher[] | null): "complete" | "unsure" | "lost" => {
+    const depths = new Map(publishers?.map((p) => [p.gid, p.depth]));
+    let verdict: "complete" | "unsure" = "complete";
+    for (const gid of new Set([...depths.keys(), ...pending.keys()])) {
+      const held = pending.get(gid);
+      const delivered = last.get(gid);
+      if (!held) {
+        if (delivered === undefined) verdict = "unsure";
+        continue;
+      }
+      const depth = depths.get(gid);
+      if (publishers && depth === undefined) {
+        uncached.add(gid);
+        continue;
+      }
+      const sequences = [...held.keys()];
+      const newest = sequences.reduce((a, b) => (b > a ? b : a));
+      const window = newest - BigInt(Math.min(opts.depth, depth ?? opts.depth)) + 1n;
+      let from = delivered !== undefined ? delivered + 1n : depth !== undefined ? 1n : sequences.reduce((a, b) => (b < a ? b : a));
+      if (from < window) from = window;
+      for (let seq = from; seq <= newest; seq++) if (!held.has(seq)) return "lost";
+      if (delivered === undefined && window < 1n) verdict = "unsure";
+    }
+    return verdict;
+  };
+
+  const finish = (): void => {
+    if (--inFlight === 0 && !closed) flush();
+  };
+
+  // Samples held across attempts add up, so an attempt that brought a new one is progress and only the
+  // `fruitless` ones in a row are counted against the limit. `confirming` counts the queries, each for
+  // the newest sample only, that follow an `unsure` answer.
+  const query = (keyexpr: string, confirming = 0): void => {
+    const attempt = async (n: number, fruitless: number): Promise<void> => {
+      const max = confirming > 0 && n === 1 ? 1 : opts.depth;
+      let failure: string | undefined;
+      let progress = false;
+      let verdict: ReturnType<typeof judge> = "lost";
+      try {
+        const [replies, publishers] = await Promise.all([
+          inHistoryQueue(transport, () => transport.get(keyexpr, { parameters: `${ANY_KEYEXPR};_max=${max}`, target: 1, timeoutMs, idleTimeoutMs: REPLY_SILENCE_MS })),
+          opts.publishers ? opts.publishers().catch(() => null) : null,
+        ]);
+        for (const r of replies) {
+          if (r.kind === "err") failure = new TextDecoder().decode(r.payload);
+          else if (r.kind === "put" && keyExprIntersects(historyKey, r.keyexpr)) progress = accept({ keyexpr: r.keyexpr, payload: r.payload, ...(r.attachment ? { attachment: r.attachment } : {}) }) || progress;
+        }
+        verdict = judge(publishers);
+        // A cache that has delivered holds a newest sample, so a wildcard query that brings none lost it.
+        if (keyexpr === everyCache && publishers?.some((p) => last.has(p.gid)) && !replies.some((r) => r.kind === "put")) verdict = "lost";
+        // Nothing is missing when the samples held, live ones included, fill every known cache's depth.
+        if (verdict === "complete" && publishers?.length) failure = undefined;
+        else if (verdict === "lost") failure ??= "samples are missing from the replies";
+      } catch (e) {
+        failure = e instanceof Error ? e.message : String(e);
+      }
+      if (closed) return finish();
+      const inVain = progress ? 0 : fruitless + 1;
+      if (failure !== undefined && inVain < HISTORY_ATTEMPTS && n < MAX_ATTEMPTS) {
+        whenOpen(transport, RETRY_DELAY_MS * Math.max(1, inVain), () => (closed ? finish() : void attempt(n + 1, inVain)));
         return;
       }
-      inHistoryQueue(transport, () => transport.get(keyexpr, { parameters: `${ANY_KEYEXPR};_max=${opts.depth}`, target: 1, timeoutMs })).then(
-        (replies) => {
-          let truncated: QueryReply | undefined;
-          let samples = 0;
-          for (const r of replies) {
-            if (r.truncated) truncated = r;
-            else if (r.kind === "put" && keyExprIntersects(historyKey, r.keyexpr)) {
-              const s: HistorySample = { keyexpr: r.keyexpr, payload: r.payload };
-              if (r.attachment) s.attachment = r.attachment;
-              accept(s);
-              samples++;
-            }
-          }
-          if (truncated && !closed) {
-            const why = new TextDecoder().decode(truncated.payload);
-            if (n < HISTORY_ATTEMPTS) {
-              setTimeout(() => attempt(n + 1), RETRY_DELAY_MS * n);
-              return;
-            }
-            onError(new Error(`history of ${keyexpr} not received after ${n} attempts: ${why}`));
-          }
-          finish();
-          done?.(samples);
-        },
-        (e: unknown) => {
-          if (!closed) onError(e instanceof Error ? e : new Error(String(e)));
-          finish();
-        },
-      );
+      if (failure !== undefined) onError(new Error(`history of ${keyexpr} not received after ${n} attempts: ${failure}`));
+      finish();
+      // Most often the cache is empty or not yet full, so live samples are not held back until it is asked again.
+      if (failure === undefined && verdict === "unsure" && confirming < CONFIRMATIONS) setTimeout(() => !closed && query(keyexpr, confirming + 1), RETRY_DELAY_MS * confirming);
     };
-    attempt(1);
+    inFlight++;
+    void attempt(1, 0);
   };
 
   const subs = keys.map((k) =>
@@ -257,22 +333,8 @@ export function subscribeWithHistory(
     },
     false,
   );
-  // The wildcard query reaches every cache the router knows when it is routed, which covers the
-  // publishers alive now, so the detector reports only those that appear later. When no cache
-  // answered, the caches alive now are asked one by one.
-  query(`${historyKey}/${ADV}/**`, (delivered) => {
-    if (delivered > 0 || closed) return;
-    transport.livelinessGet(`${historyKey}/${ADV}/pub/**`).then(
-      (alive) => {
-        for (const k of alive) {
-          if (closed || queried.has(k)) continue;
-          queried.add(k);
-          query(k);
-        }
-      },
-      () => undefined,
-    );
-  });
+  // The wildcard query reaches every cache the router knows, so the detector reports only publishers that appear later.
+  query(everyCache);
 
   return {
     close(): void {

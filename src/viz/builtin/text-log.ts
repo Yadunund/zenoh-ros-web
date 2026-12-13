@@ -8,9 +8,9 @@
 // and draws nothing.
 
 import { CanvasTexture, Mesh, PlaneGeometry, ShaderMaterial, Vector2, type WebGLRenderer } from "three";
-import { QoS, type RosSubscription, type StandardMessages } from "../../ros/index.js";
-import type { DisplayContext, FrameInfo } from "../display.js";
-import { ObjectDisplay } from "../object-display.js";
+import { QoS, type Node, type RosSubscription, type StandardMessages } from "../../ros/index.js";
+import type { FrameInfo } from "../display.js";
+import { SubscribingDisplay } from "../subscribing-display.js";
 import { MessageStats, type DisplayStats } from "../stats.js";
 import { makeCanvas, type Context2D } from "./text.js";
 
@@ -96,13 +96,12 @@ const hex = (v: number): string => `#${v.toString(16).padStart(6, "0")}`;
  * The latest lines of a `std_msgs/String` topic, newest first, in a box fixed to a corner of the viewport. The texture is
  * redrawn once per rendered frame in which a message arrived or an option changed, not once per message.
  */
-export class TextLogDisplay extends ObjectDisplay {
+export class TextLogDisplay extends SubscribingDisplay {
   private options: TextLogOptions;
   private readonly mesh: Mesh;
   private readonly material: ShaderMaterial;
   private texture: CanvasTexture | null = null;
   private drawing: { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Context2D } | null = null;
-  private subscription: RosSubscription | null = null;
   private readonly counters = new MessageStats();
   private readonly log: string[] = [];
   private dirty = false;
@@ -148,16 +147,6 @@ export class TextLogDisplay extends ObjectDisplay {
     return { w: Math.max(40, this.options.width ?? 480), h: Math.ceil(this.maxLines * font * 1.3 + 2 * PAD) };
   }
 
-  protected override onAttach(context: DisplayContext): void {
-    if (this.topic) this.subscribe(this.topic, context);
-  }
-
-  override setTopic(topic: string | null): void {
-    this.topic = topic;
-    this.closeSubscription();
-    if (topic && this.context) this.subscribe(topic, this.context);
-  }
-
   /** Applies new `lines`, `transientLocal`, `corner`, `width`, `fontSize`, `margin`, `color`, `background` and `backgroundAlpha`. */
   setOptions(options: Record<string, unknown>): void {
     const before = this.options;
@@ -165,10 +154,7 @@ export class TextLogDisplay extends ObjectDisplay {
     if (this.log.length > this.maxLines) this.log.length = this.maxLines;
     this.layout();
     this.dirty = true;
-    if (options["transientLocal"] !== undefined && options["transientLocal"] !== before.transientLocal && this.topic && this.context) {
-      this.closeSubscription();
-      this.subscribe(this.topic, this.context);
-    }
+    if (options["transientLocal"] !== undefined && options["transientLocal"] !== before.transientLocal) this.resubscribe();
     this.context?.requestRender();
   }
 
@@ -193,32 +179,9 @@ export class TextLogDisplay extends ObjectDisplay {
     }
   }
 
-  private subscribe(topic: string, context: DisplayContext): void {
-    const node = context.node;
-    if (!node) {
-      context.reportError(new Error(`display "text-log" has topic "${topic}" but the host has no ROS node`), this);
-      return;
-    }
+  protected subscribe(topic: string, node: Node): RosSubscription[] {
     const qos = this.options.transientLocal ? { ...QoS.transientLocal, depth: this.maxLines } : QoS.default;
-    this.subscription = node.createSubscription<StringMessage>(
-      topic,
-      "std_msgs/msg/String",
-      (m, info) => {
-        this.counters.begin();
-        try {
-          this.feed(m);
-        } catch (e) {
-          context.reportError(e, this);
-        }
-        this.counters.end(info);
-      },
-      { qos },
-    );
-  }
-
-  private closeSubscription(): void {
-    this.subscription?.close();
-    this.subscription = null;
+    return [node.createSubscription<StringMessage>(topic, "std_msgs/msg/String", this.receive(this.counters, (m) => this.feed(m)), { qos })];
   }
 
   /** Adds the lines of a message as if it had arrived on the topic. */
@@ -264,7 +227,7 @@ export class TextLogDisplay extends ObjectDisplay {
   }
 
   protected override onDispose(): void {
-    this.closeSubscription();
+    super.onDispose();
     this.texture?.dispose();
     this.texture = null;
     this.material.dispose();
