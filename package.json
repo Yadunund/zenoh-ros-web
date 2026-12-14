@@ -63,6 +63,7 @@
     "skills",
     "AGENTS.md",
     "llms.txt",
+    "NOTICE",
     "docs/*.md"
   ],
   "scripts": {
@@ -73,7 +74,8 @@
     "precommit": "npm run typecheck && npm run lint && npm run test && tools/live-tier.sh && tools/app-tier.sh && npm run docs",
     "test:live": "vitest run --config vitest.live.config.ts",
     "gen-types": "tsx scripts/gen-types.ts",
-    "docs": "typedoc"
+    "docs": "typedoc",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "three": "0.187.0"
