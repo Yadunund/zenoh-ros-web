@@ -52,7 +52,7 @@ pixi run -e viz viz-app        # http://127.0.0.1:8080/?config=nav2
 [pixi](https://pixi.sh) brings ROS 2 and Node; nothing is installed system-wide. In your own app:
 
 ```ts
-import { createViewer } from "zenoh-ros-web/viz";   // npm install zenoh-ros-web
+import { createViewer } from "zenoh-ros-web/viz";   // npm install github:Yadunund/zenoh-ros-web
 
 const viewer = await createViewer({ canvas, url: "ws://127.0.0.1:7582", fixedFrame: "map" });
 viewer.addDisplay("map", { topic: "/map" });
@@ -218,6 +218,7 @@ pixi run -e viz viz-app      # http://127.0.0.1:8080/?config=nav2
 
 ## Roadmap
 
+- [ ] Published on npm (until then, install from GitHub)
 - [ ] Service and action servers in the browser (clients exist)
 - [ ] Video codecs (H.264 image streams)
 - [ ] Large latched messages over a slow browser link (needs an upstream rmw_zenoh or zenoh-c option)

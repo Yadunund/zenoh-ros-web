@@ -17,7 +17,7 @@ robot UIs. The page talks to a stock `rmw_zenohd` over WebSocket; there is no br
 
 ## Using the library
 
-- `npm install zenoh-ros-web`; the only runtime dependency is `three`.
+- `npm install github:Yadunund/zenoh-ros-web` (it builds itself on install); the only runtime dependency is `three`.
 - The router is a stock `rmw_zenohd` with a `ws/` listen endpoint ([README](README.md#try-it-in-30-seconds)).
 - Subpath exports: `/cdr` (codecs, definitions, type hashes), `/zenoh` (Zenoh client), `/ros` (nodes, topics, services,
   actions, graph), `/viz` (viewer, displays, panels, tools), `/viz/tf` (TF buffer, no three.js), `/nav2` (Nav2 panels).

@@ -11,7 +11,7 @@ process. Layers are subpath exports: `zenoh-ros-web/cdr`, `/zenoh`, `/ros`, `/vi
 
 ## 1. Add the dependency
 
-- From the registry: `npm install zenoh-ros-web` (the only runtime dependency is `three`).
+- From GitHub: `npm install github:Yadunund/zenoh-ros-web`; it builds itself on install (the only runtime dependency is `three`).
 - From a local clone: build it, then depend on the folder. The package exports point at `dist/`.
   ```
   cd <clone> && pixi run install && pixi run build        # or: npm ci && npm run build

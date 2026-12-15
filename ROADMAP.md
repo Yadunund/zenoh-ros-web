@@ -4,6 +4,7 @@ What the library does not do yet, and directions it could take. Nothing here is 
 
 ## Not built
 
+- The package on npm. It installs from GitHub (`npm install github:Yadunund/zenoh-ros-web`) and builds itself.
 - Service and action servers in the browser. Clients exist; a page cannot yet answer a service or
   serve an action.
 - Video codecs (H.264 image streams).

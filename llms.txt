@@ -4,7 +4,7 @@
 > joins the ROS 2 graph directly over rmw_zenoh: a Zenoh client over WebSocket to a stock rmw_zenohd, CDR codecs, the
 > rmw_zenoh conventions (topics, services, actions, graph) and a three.js viewer with 33 RViz display types. No bridge.
 
-Install with `npm install zenoh-ros-web` (runtime dependency: three). The router needs a `ws/` listen endpoint:
+Install with `npm install github:Yadunund/zenoh-ros-web` (it builds itself on install; runtime dependency: three). The router needs a `ws/` listen endpoint:
 `ZENOH_CONFIG_OVERRIDE='listen/endpoints=["tcp/127.0.0.1:7491","ws/127.0.0.1:7492"]' ros2 run rmw_zenoh_cpp rmw_zenohd`.
 Subpath exports: `zenoh-ros-web/cdr`, `/zenoh`, `/ros`, `/viz`, `/viz/tf`, `/nav2`.
 
